@@ -1,0 +1,19 @@
+# Allow only the bring-up sources. Firmware, dumps, generated reports and
+# private extraction output stay outside the repository.
+*
+!/.gitignore
+!/README.md
+!/__main__.py
+!/pdx265/
+!/pdx265/*.py
+!/pdx265/pins.json
+!/pdx265/selection.json
+!/tools/
+!/tools/recovery-build.sh
+!/device/
+!/device/sony/
+!/device/sony/pdx256/
+!/device/sony/pdx256/*.mk
+!/device/sony/pdx256/init/
+!/device/sony/pdx256/init/init.recovery.qcom.rc
+!/device/sony/pdx256/init/recovery.fstab

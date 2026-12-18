@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: Apache-2.0
+# XQ-FS72 .265, loaded by the Lineage recovery init via ro.hardware=qcom.
+# Select configfs after the generic early-init default. The panel value
+# matches the factory recovery startup value, before normal UI scaling.
+on init
+    write /sys/class/backlight/panel0-backlight/brightness 200
+    setprop sys.usb.configfs 1
+
+# The wrapper chooses the USB role. The child controller binds the gadget.
+# Leave gadget composition and enabling ADB to the standard recovery RC.
+on property:ro.boot.usbcontroller=*
+    setprop sys.usb.controller ${ro.boot.usbcontroller}
+    wait /sys/bus/platform/devices/${ro.boot.usb.dwc3_msm:-a600000.ssusb}/mode 5
+    write /sys/bus/platform/devices/${ro.boot.usb.dwc3_msm:-a600000.ssusb}/mode peripheral
+    wait /sys/class/udc/${ro.boot.usbcontroller} 1
+
+# Stock uses the singular bootdevice. The live plural boot_devices value
+# independently confirms the fallback controller under /platform/soc.
+on fs
+    wait /dev/block/platform/soc/${ro.boot.bootdevice:-1d84000.ufshc} 3
+    symlink /dev/block/platform/soc/${ro.boot.bootdevice:-1d84000.ufshc} /dev/block/bootdevice
