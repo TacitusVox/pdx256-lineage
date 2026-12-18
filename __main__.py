@@ -24,7 +24,8 @@ def main():
     src.add_argument('--images', type=Path, help='Folder of retained factory partition .img files')
     parser.add_argument('--output', type=Path, default=extract.BASE, help='Parent of a new private run')
     groups = extract.load('selection')
-    parser.add_argument('--groups', nargs='+', choices=list(groups), help='Optional subset (default all)')
+    parser.add_argument('--groups', nargs='+', choices=list(groups), default=extract.DEFAULT_GROUPS,
+                        help='Select file groups (default 11 new R1.1 candidates)')
     args = parser.parse_args()
     os.umask(0o077)
     if args.self_test:

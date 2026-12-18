@@ -17,3 +17,4 @@
 !/device/sony/pdx256/init/
 !/device/sony/pdx256/init/init.recovery.qcom.rc
 !/device/sony/pdx256/init/recovery.fstab
+!/tools/recovery_uapi.py

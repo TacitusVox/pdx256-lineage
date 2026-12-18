@@ -9,6 +9,7 @@ mode=$1
 project=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
 cd -P -- "$2"
 top=$PWD
+host_python=$(command -v python3)
 export TOP="$top"
 unset USE_LEFTOVERS LINEAGE_FIXUP_COMMON_OUT BUILD_VAR_CACHE_READY TARGET_PRODUCT TARGET_BUILD_VARIANT TARGET_RELEASE
 unset ANDROID_BUILD_TOP ANDROID_PRODUCT_OUT LINEAGE_BUILD TARGET_BUILD_APPS
@@ -75,6 +76,12 @@ jobs=${PDX_JOBS:-4}
 if [[ ! -e "$tree" ]]; then
     python3 -I -c 'import sys, shutil; shutil.copytree(sys.argv[1],sys.argv[2])' "$project/$tree" "$tree"
 fi
+# The QTI GPT helper directly requests generated_kernel_headers. Soong's cc
+# mutator and the lineageVarsPlugin Make export both need the same tar path.
+pdx_headers=$("$host_python" -IB "$project/tools/recovery_uapi.py" "$pdx_out_rel")
+[[ -s "$pdx_headers" ]] || { echo 'Missing local ARM64 header archive' >&2; exit 2; }
+unset INLINE_KERNEL_BUILDING
+export TARGET_PREBUILT_KERNEL_HEADERS="$pdx_headers"
 # Android shell functions expect to handle nonzero intermediate results.
 set +e
 source build/envsetup.sh || { echo 'envsetup failed' >&2; exit 1; }
@@ -86,6 +93,14 @@ _lunch_meat lineage_pdx256 bp4a userdebug || { echo 'Product selection failed' >
 [[ "$(_get_build_var_cached TARGET_DEVICE)" == pdx256 ]] || { echo "Unexpected TARGET_DEVICE" >&2; exit 1; }
 [[ "$(_get_build_var_cached BUILDING_RECOVERY_IMAGE)" == true ]] || { echo "Unexpected BUILDING_RECOVERY_IMAGE" >&2; exit 1; }
 [[ "$(_get_build_var_cached BOARD_EXCLUDE_KERNEL_FROM_RECOVERY_IMAGE)" == true ]] || { echo "Unexpected BOARD_EXCLUDE_KERNEL_FROM_RECOVERY_IMAGE" >&2; exit 1; }
+# Query the value Lineage exports to its generator, not just our shell variable.
+pdx_export=$(_get_build_var_cached SOONG_CONFIG_lineageVarsPlugin_TARGET_PREBUILT_KERNEL_HEADERS)
+if [[ "$pdx_export" != "$pdx_headers" || "$TARGET_PREBUILT_KERNEL_HEADERS" != "$pdx_headers" ]]; then
+    echo "Unexpected Lineage header export. Check vendor/lineage/config/BoardConfigSoong.mk." >&2
+    exit 2
+fi
+export TARGET_PREBUILT_KERNEL_HEADERS="$pdx_headers"
+echo "Recovery headers | prebuilt_kernel_headers selected for QTI boot control"
 out=$ANDROID_PRODUCT_OUT
 [[ -n "$out" ]] || { echo 'Missing ANDROID_PRODUCT_OUT' >&2; exit 1; }
 if [[ "$OUT_DIR" != "$pdx_out_rel" || "$out" != "$pdx_expected_out" ]]; then

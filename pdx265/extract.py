@@ -19,7 +19,8 @@ from .sony import check
 BASE = Path.home() / 'xperia-265'
 FACTORY = 'XQ-FS72_Customized_TW_71.1.A.2.265'
 SIN = 'super' + sony.SUFFIX
-REPORT = 'pdx256-blobs-r1-report.json'
+REPORT = 'pdx256-blobs-r11-report.json'
+DEFAULT_GROUPS = ('camera-libs', 'ims-native', 'vendor-audio-includes')
 GIB = 1 << 30
 
 
@@ -36,7 +37,7 @@ def selection(groups, requested=None):
     for group, items in groups.items():
         check(re.fullmatch(r'[a-z0-9-]+', group) and items, 'Invalid selection group')
         for path in items:
-            check(re.fullmatch(r'/(vendor|product|system_ext)/[A-Za-z0-9_./@+\-]+', path)
+            check(re.fullmatch(r'/(vendor|product|system|system_ext)/[A-Za-z0-9_./@+\-]+', path)
                   and not set(path.split('/')[1:]).intersection(('', '.', '..'))
                   and path not in flat, 'Invalid or repeated path: ' + path)
             check(path.startswith('/vendor/') == group.startswith('vendor-'), 'Wrong reference group')
@@ -166,8 +167,15 @@ def extract_files(images, pins, selected, private):
             handle, before = verify_image(images / (part + '.img'), pin, stack)
             handles.append((handle, before))
             fs = ext4.Image(handle)
-            nodes = {p: n for p, n in fs.walk('/' + part)
-                     if p in selected and stat.S_ISREG(ext4._u16(n, 0))}
+            # A system-as-root image has an actual /system directory. A
+            # traditional system.img exposes that directory's contents at /.
+            if part == 'system':
+                regulars = {p: n for p, n in fs.walk('') if stat.S_ISREG(ext4._u16(n, 0))}
+                prefix = '' if any(p.startswith('/system/') for p in regulars) else '/system'
+                nodes = {prefix + p: n for p, n in regulars.items() if prefix + p in selected}
+            else:
+                nodes = {p: n for p, n in fs.walk('/' + part)
+                         if p in selected and stat.S_ISREG(ext4._u16(n, 0))}
             for path, group in sorted(selected.items()):
                 if path.startswith('/' + part + '/'):
                     check(path in nodes, 'Missing regular file: ' + path)
@@ -198,7 +206,7 @@ def write_review(stage, records, pins, mode):
         row['sha256'] + '  private' + path + '\n' for path, row in records.items()))
     counts = {group: sum(1 for row in records.values() if row['group'] == group)
               for group in sorted({v['group'] for v in records.values()})}
-    result = {'kit': 'pdx256-blobs-r1', 'firmware': 'XQ-FS72 TW 71.1.A.2.265',
+    result = {'kit': 'pdx256-blobs-r11', 'firmware': 'XQ-FS72 TW 71.1.A.2.265',
               'status': 'extracted', 'input': mode, 'verified_images': pins,
               'files_verified': len(records), 'groups': counts,
               'bytes': sum(r['bytes'] for r in records.values()),
@@ -223,7 +231,7 @@ def run(base, output, source, images, selected, all_pins):
     print('Input |', mode, origin, flush=True)
     if needed:
         print('Temporary image space | %.2f GiB' % (needed / GIB), flush=True)
-    run_dir = Path(tempfile.mkdtemp(prefix='pdx256-blobs-r1-', dir=parent))
+    run_dir = Path(tempfile.mkdtemp(prefix='pdx256-blobs-r11-', dir=parent))
     (run_dir / '.gitignore').write_text('*\n')
     print('Local workspace |', run_dir, flush=True)
     with tempfile.TemporaryDirectory(dir=run_dir, prefix='work-') as temp:

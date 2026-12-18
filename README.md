@@ -16,18 +16,23 @@ python3 -IB . --list
 python3 -IB . --extract --source /path/to/XQ-FS72_Customized_TW_71.1.A.2.265
 ```
 
-The standalone ZIP also runs directly, for example `python3 -I ~/Downloads/pdx256-blobs-r1.zip --extract`. Use `--images /path/to/local-images` instead of `--source` for unmodified, expanded partition images. For all groups this requires `product.img`, `system_ext.img` and `vendor.img`. No boot images are needed.
+The standalone ZIP also runs directly, for example `python3 -I ~/Downloads/pdx256-blobs-r11.zip --extract`. Use `--images /path/to/local-images` instead of `--source` for unmodified, expanded partition images. The default selection uses `system.img`, `system_ext.img` and `vendor.img`. Running every group also requires `product.img`. The system reader handles both system-as-root and traditional images. No boot images are needed.
 
 With no input flag, the extractor looks for size-matched sets under `~/xperia-265/local-images` and `~/xperia-265/pdx256-*/local-images` first. Otherwise it reads `~/xperia-265/XQ-FS72_Customized_TW_71.1.A.2.265/super_X-FLASH-ALL-B083.sin`. A hash mismatch stops extraction. Explicitly select the correct source if that happens.
 
-The SIN reader checks the factory layout, reconstructs the selected partitions and a small ODM reference in temporary files, and checks each selected image against [the recorded factory digests](pdx265/pins.json). For all groups allow 6.27 GiB for temporary images plus space for the copies. Existing image input avoids temporary reconstruction. It uses one process at reduced CPU priority. Image hashes identify the reference build and do not authenticate Sony signatures.
+The SIN reader checks the factory layout, reconstructs the selected partitions and a small ODM reference in temporary files, and checks each selected image against [the recorded factory digests](pdx265/pins.json). Allow 3.36 GiB for the default temporary images or 7.21 GiB for every group, plus the selected file copies and 256 MiB of headroom. The SIN reader processes the full stream even for a small selection. Existing image input avoids temporary reconstruction. It uses one process at reduced CPU priority. Image hashes identify the reference build and do not authenticate Sony signatures.
 
 ### Scope
 
-The [first selection](pdx265/selection.json) contains 108 regular files. To narrow it, append an option such as `--groups ims camera`. The default includes every group.
+R1.1 defaults to the 11 new paths in [the selection](pdx265/selection.json). They cover the camera apps’ required Java libraries, IMS native dependency candidates and missing audio policy includes. Keep the earlier 108 files in their original R1 folder. The two extractions are independent and no build imports the files automatically.
+
+To select a subset, append `--groups camera-libs` or name several groups. To repeat the original 108 files, append `--groups ims camera vendor-ims vendor-camera vendor-fingerprint vendor-audio`. To collect all 119 together, include the three new group names in the same `--groups` list.
 
 | Group | Files | Purpose |
 |---|---:|---|
+| `camera-libs` | 4 | `com.sony.device` and `jp.co.sony.mc.misctasdklibrary` JARs and XML declarations |
+| `ims-native` | 4 | Qualcomm IMS RTP service and diagnostic dependencies |
+| `vendor-audio-includes` | 3 | Hearing aid, remote submix and stub policy includes |
 | `ims` | 34 | Qualcomm telephony, IMS, JNI, JARs, permissions |
 | `camera` | 7 | Sony camera, CameraCommon, calibration app and related declarations |
 | `vendor-ims` | 12 | Radio and IMS service references |
@@ -39,18 +44,18 @@ These are candidates for review. No group is a complete dependency list. Keep th
 
 ### Output and privacy
 
-Each run creates a new private directory under `~/xperia-265/pdx256-blobs-r1-*/review`. Use `--output PATH` to change the parent outside the firmware directory and all Git or Android checkouts. The tool publishes the review folder locally only after all selected files verify.
+Each run creates a new private directory under `~/xperia-265/pdx256-blobs-r11-*/review`. Use `--output PATH` to change the parent outside the firmware directory and all Git or Android checkouts. The tool publishes the review folder locally only after all selected files verify.
 
 - `private/` holds the original file bytes with host execute permissions removed. Keep these files local.
 - `SHA256SUMS` supports a second local verification with `sha256sum -c SHA256SUMS` from the review directory.
 - `candidates.txt` records paths, grouped for review. It is not wired into the build.
-- `pdx256-blobs-r1-report.json` contains partition and file digests, Android paths, sizes, original modes, native dependencies and selected APK, JAR and XML metadata. Review it before sharing. A metadata warning means the verified file needs a second inspection.
+- `pdx256-blobs-r11-report.json` contains partition and file digests, Android paths, sizes, original modes, native dependencies and selected APK, JAR and XML metadata. Review it before sharing. A metadata warning means the verified file needs a second inspection.
 
 Never commit firmware, extracted binaries, local reports, keys, device logs or build output. The extractor contains no upload feature.
 
 ## Recovery source
 
-The six files in [device/sony/pdx256](device/sony/pdx256) match the R3.2 recovery experiment. It requests `recoveryimage` on `lineage_pdx256-bp4a-userdebug` and uses a separate stock kernel. The recovery product does not consume the extracted files. It excludes userdata from its fstab. Boot control can still change device metadata.
+The six files in [device/sony/pdx256](device/sony/pdx256) match the R3.2 and R3.3 recovery experiments. The product requests `recoveryimage` on `lineage_pdx256-bp4a-userdebug` and uses a separate stock kernel. The recovery product does not consume the extracted files. It excludes userdata from its fstab. Boot control can still change device metadata.
 
 Use an existing trusted [LineageOS 23.2 source tree](https://github.com/LineageOS/android/tree/lineage-23.2) with its platform and QCOM repositories. Keep this project outside that tree. Do not start another build against a running checkout.
 
@@ -59,10 +64,12 @@ bash tools/recovery-build.sh --check /path/to/lineage-23.2
 PDX_JOBS=4 bash tools/recovery-build.sh --build /path/to/lineage-23.2
 ```
 
-The check verifies selected dependencies and upstream init script digests. The build copies the device directory if absent and stops on differences. The standalone helper sets `OUT_DIR=out-pdx256` under that checkout and skips repository sync. The managed R3.2 launcher uses `out` instead and includes its own offline comparison. Keep using the same launcher to preserve incremental build output.
+The check verifies selected dependencies and upstream init script digests. The build copies the device directory if absent and stops on differences. The standalone helper sets `OUT_DIR=out-pdx256` under that checkout and skips repository sync. The managed R3.3 launcher uses `out` instead and includes its own offline comparison. Keep using the same launcher to preserve incremental build output.
+
+Qualcomm’s recovery boot-control service uses a GPT helper that requests kernel headers separately from the kernel build. The helper packages the checkout's Bionic ARM64 userspace headers under the selected output directory. It exports `TARGET_PREBUILT_KERNEL_HEADERS` and checks the Make export before building. See [the Soong selection rule](https://github.com/LineageOS/android_build_soong/blob/9aa045a2aef10b8089e32e847fed26d9aa3d61be/cc/cc.go#L3244-L3265). The archive is for the recovery experiment only. A full vendor build may need additional device-specific interfaces.
 
 The public helper only checks that Android produced a nonempty image. Signing uses the platform's development key. Image structure, the factory chain of trust, hardware operation and safe recovery procedures all require separate verification.
 
 ## Testing
 
-The included tests use synthetic ext4, A/B metadata, split sparse SIN, LZ4, ELF and APK examples. They compare direct image extraction with the SIN route, check hash failures, reject symlinks and guard against accidental writes inside checkouts. Passing them does not establish that any Xperia hardware feature works.
+The included tests use synthetic ext4, A/B metadata, split sparse SIN, LZ4, ELF and APK examples. They compare both system partition layouts through direct image and SIN extraction, check hash failures, reject symlinks and guard against accidental writes inside checkouts. Passing them does not establish that any Xperia hardware feature works.

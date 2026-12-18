@@ -172,7 +172,7 @@ def from_super(path, layout, out, parts):
     with ExitStack() as stack:
         mappings = []
         for name in sorted(set(parts) | {'odm'}):
-            check(name in {'odm', 'product', 'vendor', 'system_ext'}, 'Unexpected partition')
+            check(name in {'odm', 'product', 'vendor', 'system', 'system_ext'}, 'Unexpected partition')
             row = layout['partitions'][name + '_a']
             f = stack.enter_context((out/(name+'.img')).open('xb+'))
             sink = Sink(f, row['size'])

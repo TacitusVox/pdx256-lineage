@@ -118,5 +118,22 @@
     "/vendor/etc/vintf/manifest/manifest_audiocorehal_default.xml",
     "/vendor/lib64/hw/libaudiocorehal.qti.so",
     "/vendor/lib64/libar-pal.so"
+  ],
+  "camera-libs": [
+    "/system/etc/permissions/com.sony.device.xml",
+    "/system/framework/com.sony.device.jar",
+    "/system_ext/etc/permissions/jp.co.sony.mc.misctasdklibrary.xml",
+    "/system_ext/framework/jp.co.sony.mc.misctasdklibrary.jar"
+  ],
+  "ims-native": [
+    "/system_ext/lib64/libdiag_system.so",
+    "/system_ext/lib64/vendor.qti.ImsRtpService-V2-ndk.so",
+    "/system_ext/lib64/vendor.qti.imsrtpservice@3.0.so",
+    "/system_ext/lib64/vendor.qti.imsrtpservice@3.1.so"
+  ],
+  "vendor-audio-includes": [
+    "/vendor/etc/bluetooth_qti_hearing_aid_audio_policy_configuration.xml",
+    "/vendor/etc/r_submix_audio_policy_configuration.xml",
+    "/vendor/etc/stub_audio_policy_configuration.xml"
   ]
 }

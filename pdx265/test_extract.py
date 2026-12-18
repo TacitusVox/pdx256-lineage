@@ -22,13 +22,14 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def synthetic_sin(path, image):
+def synthetic_sin(path, image, partition=b'vendor'):
     # 8 MiB synthetic super with the two metadata geometries and six LP copies.
     base = test_lp._prefix()[:3 * B]
     hdr = bytearray(256)
     part = b''.join(struct.pack('<36sIIII', name, 1, first, count, group)
                     for name, first, count, group in [(b'odm_a', 0, 1, 1), (b'odm_b', 1, 0, 2),
-                                                       (b'vendor_a', 1, 1, 1), (b'vendor_b', 2, 0, 2)])
+                                                       (partition+b'_a', 1, 1, 1),
+                                                       (partition+b'_b', 2, 0, 2)])
     ext = struct.pack('<QIQI', 8, 0, 2048, 0) + struct.pack('<QIQI', len(image)//512, 0, 10240, 0)
     groups = b''.join(struct.pack('<36sIQ', name, 0, limit) for name, limit in
                       [(b'default', 0), (b'somc_dynamic_partitions_a', 4*M),
@@ -114,6 +115,32 @@ class Extraction(unittest.TestCase):
         self.assertEqual(result['input'], 'sin')
         self.assertEqual(raw['files'], result['files'])
 
+    def test_system_both_layouts(self):
+        # A conventional image starts directly with the relevant files.
+        # A system-as-root image adds a real /system directory above them.
+        self.paths = extract.selection({'camera-libs': ['/system/manifest.xml']})
+        for nested in (False, True):
+            with self.subTest(system_as_root=nested):
+                image = test_fsmeta.fixture()
+                if nested:
+                    # Inode 7 becomes the original directory, rooted under /system.
+                    root = 2*B + 256
+                    child = 2*B + 6*256
+                    image[child:child+256] = image[root:root+256]
+                    struct.pack_into('<I', image, root+60, 8)
+                    struct.pack_into('<IHBB6s', image, 8*B, 7, B, 6, 0, b'system')
+                (self.images / 'system.img').write_bytes(image)
+                self.pins = {'system': {'bytes': len(image), 'sha256': sha(image)}}
+                result = self.invoke()
+                self.assertIn(b'IThing/default', (result/'private/system/manifest.xml').read_bytes())
+                report = json.loads((result / extract.REPORT).read_bytes())
+                self.assertEqual(report['kit'], 'pdx256-blobs-r11')
+                self.assertEqual(report['groups'], {'camera-libs': 1})
+                pins = synthetic_sin(self.factory / extract.SIN, image, b'system')
+                with patch.multiple(sony, **pins):
+                    other = self.invoke(self.factory)
+                self.assertEqual(json.loads((other/extract.REPORT).read_bytes())['files'], report['files'])
+
     def test_wrong_revision(self):
         self.data[-1] = 1
         self.img.write_bytes(self.data)
@@ -162,7 +189,14 @@ class Extraction(unittest.TestCase):
 
     def test_published_selection(self):
         plan = extract.load('selection')
-        self.assertEqual(len(extract.selection(plan)), 108)
+        self.assertEqual(len(extract.selection(plan)), 119)
+        delta = extract.selection(plan, extract.DEFAULT_GROUPS)
+        self.assertEqual(len(delta), 11)
+        self.assertEqual({p.split('/')[1] for p in delta}, {'system', 'system_ext', 'vendor'})
+        self.assertEqual(len(extract.selection(plan, ['camera-libs'])), 4)
+        original = extract.selection(plan, set(plan).difference(extract.DEFAULT_GROUPS))
+        self.assertEqual(len(original), 108)
+        self.assertFalse(set(original).intersection(delta))
         self.assertEqual(len(extract.selection(plan, ['camera'])), 7)
         self.assertEqual(len(extract.selection(plan, ['ims'])), 34)
         with self.assertRaises(ValueError):
