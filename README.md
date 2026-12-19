@@ -1,8 +1,10 @@
 # Sony Xperia 1 VII · pdx256
 
-Unofficial LineageOS 23.2 bring-up for the XQ-FS72. The reference build is Customized TW 71.1.A.2.265, with the `sun` vendor SKU. This repository contains a recovery-only device tree, a build helper, an offline extraction tool and a list of candidate files.
+Unofficial LineageOS 23.2 bring-up for the XQ-FS72. The reference build is Customized TW 71.1.A.2.265, with the `sun` vendor SKU. This repository contains separate recovery and framework products, a recovery build helper, a local firmware extractor and experimental radio sources.
 
-**Experimental source only. No flashable release or validated boot path. Do not install a build from this tree.**
+**Experimental source only. There is no flashable release. Do not install a build from this tree.**
+
+An earlier Lineage guest booted through DSU and returned to Sony on one test handset. LTE data worked after cycling mobile data. Carrier voice failed. The next experiment combines an IMS service overlay with a 5G-capable network default. See [the framework sources, hardware test results and remaining work](experiments/radio/README.md).
 
 ## Extract the stock files locally
 

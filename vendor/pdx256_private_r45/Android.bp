@@ -1,0 +1,45 @@
+// Private PC build inputs. No IMS application, service, or feature declaration.
+dex_import {
+    name: "pdx256_ims45_qti_telephony_hidl_wrapper",
+    jars: ["system_ext/framework/qti-telephony-hidl-wrapper.jar"],
+    stem: "pdx256-qti-telephony-hidl-wrapper",
+    system_ext_specific: true,
+}
+
+prebuilt_etc {
+    name: "pdx256_ims45_qti_telephony_hidl_wrapper_xml",
+    src: "r45a/pdx256-qti_telephony_hidl_wrapper.xml",
+    relative_install_path: "permissions",
+    filename_from_src: true,
+    system_ext_specific: true,
+}
+
+dex_import {
+    name: "pdx256_ims45_qti_telephony_utils",
+    jars: ["system_ext/framework/qti-telephony-utils.jar"],
+    stem: "pdx256-qti-telephony-utils",
+    system_ext_specific: true,
+}
+
+prebuilt_etc {
+    name: "pdx256_ims45_qti_telephony_utils_xml",
+    src: "r45a/pdx256-qti_telephony_utils.xml",
+    relative_install_path: "permissions",
+    filename_from_src: true,
+    system_ext_specific: true,
+}
+
+dex_import {
+    name: "pdx256_ims45_ims_ext_common",
+    jars: ["product/framework/ims-ext-common.jar"],
+    stem: "pdx256-ims-ext-common",
+    product_specific: true,
+}
+
+prebuilt_etc {
+    name: "pdx256_ims45_ims_ext_common_xml",
+    src: "r45a/pdx256-ims_ext_common.xml",
+    relative_install_path: "permissions",
+    filename_from_src: true,
+    product_specific: true,
+}
