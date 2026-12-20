@@ -1,0 +1,7 @@
+// Separate Soong package so the overlay can be built on its own.
+runtime_resource_overlay {
+    name: "Pdx256VoLteFrameworkOverlay",
+    system_ext_specific: true,
+    certificate: "platform",
+    sdk_version: "current",
+}

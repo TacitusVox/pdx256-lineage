@@ -4,7 +4,28 @@ Unofficial LineageOS 23.2 bring-up for the XQ-FS72. The reference build is Custo
 
 **Experimental source only. There is no flashable release. Do not install a build from this tree.**
 
-An earlier Lineage guest booted through DSU and returned to Sony on one test handset. LTE data worked after cycling mobile data. Carrier voice failed. The next experiment combines an IMS service overlay with a 5G-capable network default. See [the framework sources, hardware test results and remaining work](experiments/radio/README.md).
+## Current status
+
+The three-image LineageOS guest booted through DSU on one phone and could return to Sony. Later private builds achieved LTE data and two-way call audio. After a separate modem policy experiment on that device, Android reported an NR secondary serving channel alongside LTE in five of six guest samples. Band numbers and traffic carried on NR remain unverified. These observations cover a limited trial.
+
+| Area | Source and current limits |
+| --- | --- |
+| DSU guest | [Framework product](device/sony/pdx256_r42) and [IMS, VoLTE and audio integration](experiments/radio). The combined Make recipe still needs a private build with the matching dependencies. |
+| 5G | [Read-only NR observer and offline policy comparison](experiments/rf). The installer and proprietary policy files are excluded. |
+| Modem stability | [MSS v1.5 R2 source and simulations](experiments/mss). The Sony helper requires a property missing from the tested guest. Assume the guest has no managed protection until verified. |
+| Recovery and installation | [Standalone OTA and custom recovery plan](docs/standalone.md). The recovery build has only been inspected offline. |
+
+### Check a Lineage session
+
+Capture the report while still in the guest. Keep it outside the repository. An Android bug report may include a screenshot, identifiers and private logs. Review only the filtered output before sharing.
+
+```sh
+mssdir=$(mktemp -d "$HOME/xperia-lineage-mss-XXXXXXXX") &&
+    adb -d bugreport "$mssdir/guest.zip" &&
+    python3 -IB tools/lineage_mss.py "$mssdir/guest.zip"
+```
+
+The local [reader](tools/lineage_mss.py) checks selected fields in the primary text entry and skips previous-boot kernel sections. It reports retained kernel times, numbered MSS faults, park and start messages, radio reset indications and signs of a worker. A process listing can hide arguments. A device can rotate or suppress kernel messages. Zero matches cannot certify a crash-free boot. Magisk's daemon alone cannot establish that the Sony worker has a lease or that the kernel is armed.
 
 ## Extract the stock files locally
 
@@ -18,7 +39,7 @@ python3 -IB . --list
 python3 -IB . --extract --source /path/to/XQ-FS72_Customized_TW_71.1.A.2.265
 ```
 
-The standalone ZIP also runs directly, for example `python3 -I ~/Downloads/pdx256-blobs-r11.zip --extract`. Use `--images /path/to/local-images` instead of `--source` for unmodified, expanded partition images. The default selection uses `system.img`, `system_ext.img` and `vendor.img`. Running every group also requires `product.img`. The system reader handles both system-as-root and traditional images. No boot images are needed.
+The PC-only extractor ZIP also runs directly, for example `python3 -I ~/Downloads/pdx256-blobs-r11.zip --extract`. Use `--images /path/to/local-images` instead of `--source` for unmodified, expanded partition images. The default selection uses `system.img`, `system_ext.img` and `vendor.img`. Running every group also requires `product.img`. The system reader handles both system-as-root and traditional images. No boot images are needed.
 
 With no input flag, the extractor looks for size-matched sets under `~/xperia-265/local-images` and `~/xperia-265/pdx256-*/local-images` first. Otherwise it reads `~/xperia-265/XQ-FS72_Customized_TW_71.1.A.2.265/super_X-FLASH-ALL-B083.sin`. A hash mismatch stops extraction. Explicitly select the correct source if that happens.
 
@@ -75,3 +96,14 @@ The public helper only checks that Android produced a nonempty image. Signing us
 ## Testing
 
 The included tests use synthetic ext4, A/B metadata, split sparse SIN, LZ4, ELF and APK examples. They compare both system partition layouts through direct image and SIN extraction, check hash failures, reject symlinks and guard against accidental writes inside checkouts. Passing them does not establish that any Xperia hardware feature works.
+
+
+Run the independent host suites from this directory with Python 3.11+, liblz4, Git, a C compiler, pthreads and standard Linux tools. No attached phone is required.
+
+```sh
+python3 -IB . --self-test
+PYTHONPATH=experiments/radio python3 -B -m unittest discover -s experiments/radio/tests
+python3 -IB -m unittest discover -s experiments/rf/tests
+python3 -IB -m unittest discover -s tools/tests
+python3 -IB experiments/mss/check.py
+```
