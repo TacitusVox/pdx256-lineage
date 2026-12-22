@@ -6,6 +6,10 @@ Unofficial LineageOS 23.2 bring-up for the XQ-FS72. The reference build is Custo
 
 ## Current status
 
+[Kernel build changes, three-way LOW patch, host tests and slot B results through R5.76](bringup/) · [TeamWin and OrangeFox engineering updates](https://github.com/TacitusVox/pdx256-twrp/tree/main/bringup)
+
+**The normal slot B installation boot-looped.** The separate DSU guest result below covers a different boot path. R5.76 stopped during a diagnostic transfer before B was activated. The new source is for review.
+
 The three-image LineageOS guest booted through DSU on one phone and could return to Sony. Later private builds achieved LTE data and two-way call audio. After a separate modem policy experiment on that device, Android reported an NR secondary serving channel alongside LTE in five of six guest samples. Band numbers and traffic carried on NR remain unverified. These observations cover a limited trial.
 
 | Area | Source and current limits |
