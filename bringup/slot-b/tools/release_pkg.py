@@ -219,7 +219,10 @@ Known problems on the test phone
   - Bluetooth: classic pairing needs the property
     bluetooth.device.class_of_device=90,2,12 and the classic profile
     properties, which this build does not set.
-  - Call audio was not tested. Camera, fingerprint and NFC were not checked
+  - In the set-up screens after a format, the screen-lock PIN step asks for
+    the PIN again without end. Skip it there and set the PIN in Settings >
+    Security, where it works.
+@GAPPS_NOTE@  - Call audio was not tested. Camera, fingerprint and NFC were not checked
     one by one.
 
 Install
@@ -249,6 +252,12 @@ Sources
 '''
 
 
+NO_GAPPS = '''  - Google apps cannot be added from a recovery: the system images are
+    sealed and exactly full, so a Google apps zip has nowhere to write. Use
+    the package of this project whose name ends in -gapps, or put a package
+    into the images on a PC with b_gapps.py from the project's repository,
+    and format the data afterwards.
+'''
 STEP4 = {True: '  4. The package wrote its own copy of the TeamWin recovery to recovery_b.\n'
                 '     To use another recovery, write it again now.\n',
          False: '  4. The package does not touch recovery_b.\n'}
@@ -393,6 +402,7 @@ def pack_lineage(base, over, recovery, out, limit, date=None):
     sony = ', '.join(n + '_b' for n, _, _, _, _ in rows if n in SONY) or '(none)'
     readme = (LINEAGE_README.replace('@DATE@', date).replace('@TABLE@', table).replace('@SONY@', sony)
               .replace('@GAPPS@', 'With MindTheGapps (Google apps) built in.' if gapps else 'Without Google apps.')
+              .replace('@GAPPS_NOTE@', '' if gapps else NO_GAPPS)
               .replace('@GOOGLE@', '  product_b and system_ext_b hold Google\'s apps.\n' if gapps else '')
               .replace('@STEP4@', STEP4[any(r[0] == 'recovery' for r in rows)])
               .replace('@PARTS_NOTE@', 'the zip' if len(groups) == 1 else 'all %d parts' % len(groups)))

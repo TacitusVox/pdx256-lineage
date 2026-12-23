@@ -143,6 +143,8 @@ class Case(unittest.TestCase):
         readme = (top / 'README.txt').read_text()
         self.assertIn('vendor_b', readme)
         self.assertIn('Google', readme)
+        self.assertIn('PIN', readme)
+        self.assertNotIn('b_gapps.py', readme)
         self.assertNotIn('@', readme.replace('TacitusVox', ''))
 
     @unittest.skipIf(pkg is None, 'b_fastboot_pkg.py is not beside this file')
@@ -184,6 +186,19 @@ class Case(unittest.TestCase):
         self.assertEqual(code, 0, text)
         top = self.unpack()
         self.assertEqual((top / 'system_ext_b.img').read_bytes(), self.images['system_ext'])
+
+    @unittest.skipIf(pkg is None, 'b_fastboot_pkg.py is not beside this file')
+    def test_the_set_without_google_apps_says_how_to_add_them(self):
+        plain = self.base.rename(self.root / 'pdx256-fastboot-b-00000001')
+        code, text = self.go('lineage', '--base', str(plain), '--no-over', '--recovery', str(self.recovery),
+                             '--out', str(self.out))
+        self.assertEqual(code, 0, text)
+        top = self.unpack()
+        self.assertFalse(top.name.endswith('-gapps'))
+        readme = (top / 'README.txt').read_text()
+        self.assertIn('b_gapps.py', readme)
+        self.assertIn('Without Google apps', readme)
+        self.assertNotIn('@', readme.replace('TacitusVox', ''))
 
 
 if __name__ == '__main__':
