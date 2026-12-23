@@ -2,9 +2,11 @@
 
 Unofficial LineageOS 23.2 bring-up for the XQ-FS72. The reference build is Customized TW 71.1.A.2.265, with the `sun` vendor SKU. This repository contains separate recovery and framework products, a recovery build helper, a local firmware extractor and experimental radio sources.
 
-**Experimental source only. There is no flashable release. Do not install a build from this tree.**
+**Experimental.** A first fastboot package, without Google apps, is on the [Releases page](https://github.com/TacitusVox/pdx256-lineage/releases). It was installed on one XQ-FS72 only; read its README before you use it. Do not install anything else built from this tree.
 
 ## Current status
+
+**23 December 2026: slot B starts.** [Two repairs, the Google apps tool, the fastboot package and the notes](bringup/slot-b/). A clean install on a freshly formatted data partition starts as well. The test phone restarts often and has a known modem fault; treat stability as unknown. The paragraphs below describe the state before that.
 
 [Kernel build changes, three-way LOW patch, host tests and slot B results through R5.76](bringup/) · [TeamWin and OrangeFox engineering updates](https://github.com/TacitusVox/pdx256-twrp/tree/main/bringup)
 
