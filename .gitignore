@@ -112,3 +112,11 @@
 !/tools/lineage_mss.py
 !/tools/tests/
 !/tools/tests/test_lineage_mss.py
+!/bringup/
+!/bringup/slot-b/
+!/bringup/slot-b/README.md
+!/bringup/slot-b/tools/
+!/bringup/slot-b/tools/*.py
+!/bringup/slot-b/tools/*.sh
+!/bringup/slot-b/docs/
+!/bringup/slot-b/docs/*.md

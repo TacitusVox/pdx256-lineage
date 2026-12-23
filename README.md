@@ -6,6 +6,8 @@ Unofficial LineageOS 23.2 bring-up for the XQ-FS72. The reference build is Custo
 
 ## Current status
 
+**23 December 2026: slot B starts.** [Two repairs, the Google apps tool, the fastboot package and the notes](bringup/slot-b/). A clean install on a freshly formatted data partition starts as well. The test phone restarts often and has a known modem fault; treat stability as unknown. The paragraphs below describe the state before that.
+
 [Kernel build changes, three-way LOW patch, host tests and slot B results through R5.76](bringup/) · [TeamWin and OrangeFox engineering updates](https://github.com/TacitusVox/pdx256-twrp/tree/main/bringup)
 
 **The normal slot B installation boot-looped.** The separate DSU guest result below covers a different boot path. R5.76 stopped during a diagnostic transfer before B was activated. The new source is for review.
