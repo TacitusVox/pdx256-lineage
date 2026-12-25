@@ -1,8 +1,8 @@
 # Take files out of Sony's firmware
 
-LineageOS needs some of Sony's and Qualcomm's own files, for example for calls and for the camera. They
-may not be published, so this repository has a tool that copies them out of the firmware on your PC. It
-works on files only: no phone, no network, no root, and it runs nothing from the firmware.
+LineageOS needs some of Sony's and Qualcomm's own files, above all for calls. They may not be published, so
+this repository has a tool that copies them out of the firmware on your PC. It works on files only: no
+phone, no network, no root, and it runs nothing from the firmware.
 
 It knows one firmware: **XQ-FS72, "Customized TW", 71.1.A.2.265**. It checks every partition against
 [recorded SHA-256 values](../pdx265/pins.json) and stops with any other.

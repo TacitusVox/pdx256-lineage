@@ -3,7 +3,6 @@
 from pathlib import Path, PurePosixPath
 import zipfile
 
-# Standalone source export. Keep the original guard without the PC kit.
 def need(ok, why):
     if not ok:
         raise ValueError(why)
