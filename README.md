@@ -43,7 +43,10 @@ This holds for every LineageOS from this project. The order matters.
 1. **An Xperia 1 VII of the model XQ-FS72.** No other model was ever tried.
 2. **Sony's firmware 71.1.A.2.265, before you unlock the bootloader.** Settings > About phone shows the
    version. LineageOS here runs on Sony's part of Android from exactly this version. Nobody has tried another
-   one, older or newer. Sony gives a phone with an unlocked bootloader no more updates.
+   one, older or newer. Sony gives a phone with an unlocked bootloader no more updates. The phone's own
+   update may go past this version: Sony has had Android 17 for this model since October 2026. If you cannot
+   get 71.1.A.2.265, stop here and leave the bootloader as it is. Nobody has tried to go back to it from a
+   newer version.
 3. **An unlocked bootloader.** Unlocking erases the phone.
    [Sony's page](https://opendevices.sony.net/aosp-on-xperia-open-devices/get-started/unlock-bootloader)
    explains it.
