@@ -4,7 +4,7 @@ Unofficial LineageOS 23.2 (Android 16) for the model **XQ-FS72**, code name `pdx
 one person with one phone.
 
 > [!WARNING]
-> **There is nothing here yet that you should install.** The package of 23 December 2026 on the
+> **There is nothing here yet that you should install.** The package of 23 December 2026 from the
 > [Releases page](https://github.com/TacitusVox/pdx256-lineage/releases) can leave your phone unable to
 > start. Its step `fastboot set_active b` is the dangerous one.
 > [What is wrong with it](#what-is-wrong-with-the-package-of-23-december-2026)
