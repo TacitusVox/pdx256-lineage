@@ -47,7 +47,9 @@ This holds for every LineageOS from this project. The order matters.
    update may go past this version: Sony has had Android 17 for this model since October 2026. If you cannot
    get 71.1.A.2.265, stop here and leave the bootloader as it is. Nobody has tried to go back to it from a
    newer version.
-3. **An unlocked bootloader.** Unlocking erases the phone.
+3. **An unlocked bootloader.** Unlocking erases the phone. Remove the Google account and the screen lock in
+   Sony's Android first, and once more before LineageOS goes on if you have set Sony's Android up again in
+   between. Its theft protection can stay on otherwise, and LineageOS then takes no PIN and no app.
    [Sony's page](https://opendevices.sony.net/aosp-on-xperia-open-devices/get-started/unlock-bootloader)
    explains it.
 4. **Sony's complete firmware for your phone on a PC**, and a program that can write it, before you begin.
@@ -105,6 +107,8 @@ way from LineageOS yet.** This is what is known:
   ask first in an [issue](https://github.com/TacitusVox/pdx256-lineage/issues).
 - If Newflasher asks whether to keep `userdata`, answer `n`. Sony's Android did not start with the data that
   LineageOS had used.
+- If LineageOS still starts, first remove the Google account and the screen lock in its settings. Otherwise
+  Sony's Android may let nobody in without that account.
 
 ## For builders
 
