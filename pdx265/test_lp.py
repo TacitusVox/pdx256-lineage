@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """Synthetic cases for lp.parse, with no firmware dependencies."""
 
 import hashlib

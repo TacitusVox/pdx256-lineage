@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """Replay both input routes using a small synthetic A/B layout and ext4."""
 import contextlib
 import ctypes
@@ -189,14 +190,10 @@ class Extraction(unittest.TestCase):
 
     def test_published_selection(self):
         plan = extract.load('selection')
-        self.assertEqual(len(extract.selection(plan)), 119)
-        delta = extract.selection(plan, extract.DEFAULT_GROUPS)
-        self.assertEqual(len(delta), 11)
-        self.assertEqual({p.split('/')[1] for p in delta}, {'system', 'system_ext', 'vendor'})
+        everything = extract.selection(plan)
+        self.assertEqual(len(everything), 119)
+        self.assertEqual({p.split('/')[1] for p in everything}, set(extract.load('pins')))
         self.assertEqual(len(extract.selection(plan, ['camera-libs'])), 4)
-        original = extract.selection(plan, set(plan).difference(extract.DEFAULT_GROUPS))
-        self.assertEqual(len(original), 108)
-        self.assertFalse(set(original).intersection(delta))
         self.assertEqual(len(extract.selection(plan, ['camera'])), 7)
         self.assertEqual(len(extract.selection(plan, ['ims'])), 34)
         with self.assertRaises(ValueError):

@@ -1,45 +1,46 @@
-# Xperia 1 VII · LineageOS 23.2 bring-up
+# The "Modem LOW hint" switch
 
-**Experimental source for the XQ-FS72. No working normal boot on slot B has been confirmed.** This directory records work through R5.76. The phone's existing default behavior remains the baseline for the radio experiment.
+The change to LineageOS's own code that is in the published images. Everything else about this phone is in
+the other folders, see [the README](../README.md). Why LineageOS did not start at first is in
+[docs/boot-loop.md](../docs/boot-loop.md), and the recoveries are in
+[pdx256-twrp](https://github.com/TacitusVox/pdx256-twrp).
 
-## Three-way LOW control · R5.58
+## What it does
 
-[The five-file patch](low/assets/pdx256-modem-low-r558.patch) spans the Lineage telephony and Settings trees. Paths start at the Android source root. Review against matching sources with `git apply --check` before integrating. The exported Java files in [low/assets/tele](low/assets/tele/) are the already patched monitor and policy used by the host harness.
+Android tells the modem when it expects little data, mostly when the screen goes off and the phone is not
+charging. The modem of the test phone seemed to crash mostly at such changes, so this switch was added to
+try two other ways. It is in **Settings > Network & internet > Modem LOW hint**:
 
-**Settings → Network & internet → Modem LOW hint** controls both phone IDs from the primary administrator's profile. Telephony reads the global preference `pdx256_low30_enabled`. The controller and monitor require product `lineage_pdx256_r42`, device `pdx256_r42` and model `XQ-FS72`.
+| Setting | `pdx256_low30_enabled` | What happens |
+|---|---|---|
+| Stock (default) | 0, or not set | the hint goes out at once, as in every LineageOS |
+| 30-second delay | 1 | the hint waits 30 seconds. Waking the screen cancels it |
+| Suppress LOW | 2 | the hint is not sent. This can use more battery |
 
-| Value | Mode | New eligible LOW request |
-| --- | --- | --- |
-| 0 | Stock, default | Send the normal hint immediately. Missing and unrecognized values follow this path. |
-| 1 | 30-second delay | Hold the hint and recheck eligibility at delivery. Waking cancels the pending delivery. |
-| 2 | Suppress LOW | Withhold the hint for the eligible idle interval. Power use can increase. |
+It holds for both SIM slots, and only an administrator's main profile can change it. It works on the product
+`lineage_pdx256_r42` with the model XQ-FS72 only.
 
-The experiment changes Android's LOW_DATA_EXPECTED hint. The kernel's remote processor recovery logic is separate. The Sony lab recorded another QPORT timeout during suppression. Neither policy has been shown to prevent the underlying radio fault.
+**Neither setting has been shown to prevent a crash.** On the test phone, under Sony's Android, the modem
+crashed with both of them. Leave the switch on Stock unless you want to try something.
 
-## GKI build integration · R5.54a
+## Files
 
-The [Kleaf output planner](kleaf/output554a.py) separates the reference and modified Android 15 / 6.6 builds. The earlier modules-install failure occurred while tar was restoring host tool symlinks. The new layout hides the previous output tree, shares a fresh per-run Bazel cache and mounts separate empty scratch directories for each build. The planner checks both mount identities inside the build namespace. The original tool links stay intact. The [diagnostic classifier](kleaf/strategy554a.py) distinguishes printed shell commands from a sandbox failure. The build used processwrapper-sandbox for spawned actions and DdkHeadersArchive.
+- [low/assets/pdx256-modem-low-r558.patch](low/assets/pdx256-modem-low-r558.patch) changes or adds five files in
+  `frameworks/opt/telephony` and `packages/apps/Settings`. Use it from the root of the Android tree, first as
+  `git apply --check FILE`, then as `git apply FILE`. It fits the commits in
+  [docs/build-manifest.xml](../docs/build-manifest.xml).
+- [low/assets/tele](low/assets/tele) has the two telephony files with the change already in them, for the tests.
 
-The reference and R2-derived kernel checks found 9,525 matching export CRCs and checked 95 module signatures. Runtime compatibility, radio stability and first boot require separate evidence. The Python exports inline the original guard instead of importing the private PC kit. The asset reader omits its machine-specific runner. The host tests below work independently.
+## Tests
 
-## Host tests
-
-Run from this directory with Python 3.11+ and a JDK 17+ containing the compiler module. These commands use temporary fixtures and fake Android services.
+For a PC with Python 3.11 or later and a JDK 17 or later. They run the changed telephony code against small
+stand-ins for Android. No phone and no radio are involved.
 
 ```sh
-python3 -B -m unittest discover -s kleaf
+cd bringup
 python3 -B -m unittest discover -s low
 python3 -IB low/host/check.py low/assets/tele
 ```
 
-The Java harness exercises mode changes, two monitors and mismatched product identities. The Settings integration checks use a shared mock settings store. No radio, Android service, flash operation or actual kernel build runs in these tests.
-
-## Installation findings
-
-- R5.59 combined the framework, device inputs and kernel in a locally signed candidate. Signing and desktop verification alone do not prove Android can boot.
-- R5.70 stopped at exclusive access to super while seven A-side logical mappings remained. R5.71 changed installer startup and reached a B boot request.
-- B cycled at the Sony logo. B recovery could start. A cold start consumed slot retries without establishing where normal boot stopped. An older Sony modem panic was matched to a different boot.
-- R5.76 attempted to add a first-stage observer. The host could not confirm the first transfer and stopped before sending the paired verification metadata or starting B. The observer has no confirmed result.
-- Shared encrypted userdata is a separate risk. There is no B-specific evidence that a factory reset would correct the failure.
-
-See the [recovery project](https://github.com/TacitusVox/pdx256-twrp) for the recovery port. The source in this directory has no flashable payload or release credentials.
+Licences: the files in `low/` are under Apache-2.0 as in LineageOS ([text](low/LICENSE-Apache-2.0)), except
+`low/assets554.py`. That file and this page are GPL-2.0-only ([text](low/COPYING)).

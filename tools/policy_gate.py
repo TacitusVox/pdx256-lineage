@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """Check a split SELinux policy the way Android's init will use it.
 
-PC only. The input is a target-files ZIP, a startup sample ZIP such as
-r574-startup.zip, or a directory that holds the partition trees. Several
-inputs are read as one tree, so a framework archive and a device archive can
-be checked together before any merge. Nothing is written into an input and no
-phone is opened.
+PC only. The input is a target-files ZIP, or a directory or ZIP that holds the
+partition trees (system/etc/selinux/..., vendor/etc/selinux/..., and so on).
+Several inputs are read as one tree, so a framework archive and a device
+archive can be checked together before any merge. Nothing is written into an
+input and no phone is opened.
 
 Second-stage init creates one file per property label under
 /dev/__properties__ and labels it. If the loaded policy does not let the init
@@ -31,11 +31,15 @@ it also requires SYSTEM/bin/secilc, the compiler init runs there.
 Exit status 0 means init can label every property area, 1 means it cannot,
 2 means the question could not be answered from this input.
 
-    python3 -I tools/policy_gate.py ~/xperia-265/r574-startup.zip
+    python3 -I tools/policy_gate.py partitions/
     python3 -I tools/policy_gate.py merged-target_files.zip --compile \
-        --secilc ~/xperia-265/pdx256-r536-tools/upper/host/linux-x86/bin/secilc
+        --secilc out/host/linux-x86/bin/secilc
     python3 -I tools/policy_gate.py system,system_ext,product=framework.zip \
         vendor,odm=device.zip --secilc PATH
+
+A secilc or libsepol that is older than the policy cannot read it. Then build
+the ones of the Android tree (m secilc libsepol) and name both files with
+--secilc and --libsepol.
 """
 import argparse
 import ctypes
@@ -66,11 +70,8 @@ SERIAL = 'properties_serial'
 LABEL = re.compile(rb'u:object_r:([A-Za-z0-9_.-]+):s0(?![A-Za-z0-9_:.-])')
 MAGIC = 0xf97cff8c
 REASONS = ((1, 'type_enforcement'), (2, 'constraint'), (4, 'role'), (8, 'type_bounds'))
-TOOL_HINTS = ('xperia-265/pdx256-r536-tools/upper/host/linux-x86/bin/secilc',
-              'xperia-265/pdx256-r51-lsvauc5s/source/out-r51/host/linux-x86/bin/secilc')
-# The build kits ran these tools from an overlay of two directories. Outside
-# that overlay a tool in one layer needs the lib64 of the other.
-LIB_HINTS = tuple(h.rsplit('/', 2)[0] + '/lib64' for h in TOOL_HINTS)
+# What secilc says about a policy that is newer than itself.
+TOO_OLD = re.compile(r'Unknown permissionx kind|Invalid policycap|Unknown keyword')
 
 
 class Stop(Exception):
@@ -290,10 +291,11 @@ def policy_version(tree):
 
 
 def secilc_candidates(explicit=None):
-    """The compiler named on the command line, else every one this PC is known to hold."""
+    """The compiler named on the command line, else that of the Android tree in use, else PATH."""
     if explicit:
         return [explicit]
-    found = [shutil.which('secilc')] + [str(Path.home() / hint) for hint in TOOL_HINTS]
+    built = os.environ.get('ANDROID_HOST_OUT')      # set by lunch
+    found = [built and os.path.join(built, 'bin/secilc'), shutil.which('secilc')]
     return list(dict.fromkeys(c for c in found if c and os.path.isfile(c) and os.access(c, os.X_OK)))
 
 
@@ -316,15 +318,14 @@ def working_secilc(explicit, work):
 
 
 def tool_env(secilc):
-    """Environment for an Android host tool: lib64 beside bin, then the known layers."""
+    """Environment for an Android host tool, which needs the lib64 beside its bin."""
     env = dict(os.environ)
     tool = Path(secilc).resolve()
     if 'linux-x86' not in tool.parts:
         return env
-    dirs = [tool.parent.parent / 'lib64'] + [Path.home() / h for h in LIB_HINTS]
-    found = list(dict.fromkeys(str(d) for d in dirs if d.is_dir()))
-    if found:
-        env['LD_LIBRARY_PATH'] = ':'.join(found + [v for v in (env.get('LD_LIBRARY_PATH'),) if v])
+    beside = tool.parent.parent / 'lib64'
+    if beside.is_dir():
+        env['LD_LIBRARY_PATH'] = ':'.join([str(beside)] + [v for v in (env.get('LD_LIBRARY_PATH'),) if v])
     return env
 
 
@@ -352,7 +353,7 @@ def secilc_runs(secilc, work):
 
 
 def compile_like_init(tree, secilc, work, strict=False, version=None):
-    """Run secilc with init's flags. strict=True drops -N, as the merge kit did."""
+    """Run secilc with init's flags. strict=True leaves out -N (see docs/boot-loop.md)."""
     vers, sources = init_sources(tree)
     paths = []
     for n, (part, rel) in enumerate(sources):
@@ -462,8 +463,8 @@ class Policy:
                 raise Stop('cannot reopen the temporary policy copy')
             try:
                 if lib.sepol_set_policydb_from_file(fp):
-                    raise Stop('the host libsepol cannot load this policy (version %d supported)'
-                               % lib.sepol_policy_kern_vers_max())
+                    raise Stop('the libsepol of this PC cannot load the policy. Either the library is older than '
+                               'the policy or the file is damaged. Try --libsepol with a newer one.')
             finally:
                 libc.fclose(fp)
 
@@ -565,6 +566,9 @@ def evaluate(tree, args, say):
                 secilc = working_secilc(args.secilc, work)
                 row, data = compile_like_init(tree, secilc, work, version=args.policy_version)
                 report['compile'] = row
+                if data is None and TOO_OLD.search(row['log_tail']):
+                    raise Stop('%s is older than this policy and cannot read it. Pass --secilc with the one of '
+                               'the Android tree. This says nothing about the images.' % secilc)
                 if data is None:
                     report['verdict'] = 'init_compile_fails'
                     say('FAIL | secilc with init\'s flags exits %d. Init cannot build a policy.' % row['exit_code'])

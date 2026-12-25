@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """Generated extent-based ext4 fixtures, no proprietary data needed."""
 import struct
 

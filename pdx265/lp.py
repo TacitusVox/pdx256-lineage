@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """Read Android liblp metadata from an expanded Xperia 1 VII factory super.
 
 The accepted format is the .265 factory layout (LP 10.2, 3 mirrored slots,

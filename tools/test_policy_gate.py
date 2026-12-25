@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
-"""Host tests for policy_gate.py. A miniature of the slot B policy conflict.
+"""Tests for policy_gate.py on a PC, with a small copy of the conflict in docs/boot-loop.md.
 
 The fixture repeats the real mechanism with a handful of types. A newer
 framework declares virtual_face_prop as a system property. Its 202404 mapping
@@ -24,6 +24,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -86,11 +87,11 @@ BASE = '''(handleunknown deny)
 (neverallow domain system_and_vendor_property_type (property_service (all)))
 '''
 GRANT = '(allow init property_type (file (%s)))\n(allow init property_type (property_service (set)))\n' % PERMS
-# What the merge kit wrote instead: the same grant minus the conflicting targets.
-TRIMMED = ('(typeattribute pdx256_r544_filter_1)\n'
-           '(typeattributeset pdx256_r544_filter_1 (and (property_type) (not (system_and_vendor_property_type))))\n'
-           '(allow init pdx256_r544_filter_1 (file (%s)))\n'
-           '(allow init pdx256_r544_filter_1 (property_service (set)))\n' % PERMS)
+# What the merge step wrote instead: the same grant minus the conflicting targets.
+TRIMMED = ('(typeattribute filter_1)\n'
+           '(typeattributeset filter_1 (and (property_type) (not (system_and_vendor_property_type))))\n'
+           '(allow init filter_1 (file (%s)))\n'
+           '(allow init filter_1 (property_service (set)))\n' % PERMS)
 MAPPING = '''(typeattributeset virtual_face_hal_prop_202404 (virtual_face_hal_prop virtual_face_prop))
 (typeattributeset virtual_fingerprint_hal_prop_202404 (virtual_fingerprint_hal_prop virtual_fingerprint_prop))
 (typeattributeset default_prop_202404 (default_prop))
@@ -324,7 +325,7 @@ class GateTest(unittest.TestCase):
 
     def test_startup_sample_zip_with_trimmed_cache(self):
         _, trimmed = self.compiled(files(trimmed=True), strict=True)
-        sample = self.top / 'r574-startup.zip'
+        sample = self.top / 'sample.zip'
         with zipfile.ZipFile(sample, 'x') as z:
             z.writestr('root/system/etc/selinux/plat_property_contexts', PLAT_CONTEXTS)
             z.writestr('root/vendor/etc/selinux/vendor_property_contexts', VENDOR_CONTEXTS)
@@ -368,6 +369,26 @@ class GateTest(unittest.TestCase):
             self.assertEqual(code, 2, text)
             self.assertIn('STOP |', text)
             self.assertNotIn('FAIL', text)
+
+    def test_a_compiler_older_than_the_policy_is_no_fault_of_the_images(self):
+        # Each line is valid in form and unknown to every secilc, as a later Android's lines are to an old one.
+        for line in ('(allowx init property_type (not_yet_known file (0x1)))', '(policycap not_yet_known)'):
+            members = files()
+            members['VENDOR/etc/selinux/vendor_sepolicy.cil'] += (line + '\n').encode()
+            top = self.top / hashlib.sha256(line.encode()).hexdigest()[:8]
+            write_tree(top, members)
+            code, text = run(top)
+            self.assertEqual(code, 2, text)
+            self.assertIn('older than this policy', text)
+            self.assertNotIn('FAIL', text)
+
+    def test_the_compiler_of_the_android_tree_comes_first(self):
+        tool = self.top / 'out/host/linux-x86/bin/secilc'
+        tool.parent.mkdir(parents=True)
+        shutil.copy(SECILC, tool)
+        with mock.patch.dict(os.environ, ANDROID_HOST_OUT=str(self.top / 'out/host/linux-x86')):
+            self.assertEqual(gate.secilc_candidates(), [str(tool), SECILC])
+        self.assertEqual(gate.secilc_candidates('named'), ['named'])
 
     def test_missing_secilc_is_reported_not_guessed(self):
         write_tree(self.top / 'f', files())

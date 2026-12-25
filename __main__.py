@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """Xperia 1 VII XQ-FS72 TW .265 local file extraction. No device or network access."""
 import argparse
 import os
@@ -24,8 +25,7 @@ def main():
     src.add_argument('--images', type=Path, help='Folder of retained factory partition .img files')
     parser.add_argument('--output', type=Path, default=extract.BASE, help='Parent of a new private run')
     groups = extract.load('selection')
-    parser.add_argument('--groups', nargs='+', choices=list(groups), default=extract.DEFAULT_GROUPS,
-                        help='Select file groups (default 11 new R1.1 candidates)')
+    parser.add_argument('--groups', nargs='+', choices=list(groups), help='Take only these groups (default: all)')
     args = parser.parse_args()
     os.umask(0o077)
     if args.self_test:

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """Read DT_NEEDED from little-endian ELF64 files. No loading or execution."""
 import struct
 

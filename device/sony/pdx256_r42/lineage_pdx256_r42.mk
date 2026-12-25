@@ -11,8 +11,7 @@ PRODUCT_BRAND := Sony
 PRODUCT_MANUFACTURER := Sony
 PRODUCT_MODEL := XQ-FS72
 
-# Build the three Lineage OS partitions only. Keep the target ID distinct
-# from the independently tested recovery source. Never claim Sony identity.
+# Build the three partitions of LineageOS only. The others come from Sony's firmware or from kernel/.
 PRODUCT_BUILD_SYSTEM_IMAGE := true
 PRODUCT_BUILD_SYSTEM_EXT_IMAGE := true
 PRODUCT_BUILD_PRODUCT_IMAGE := true
