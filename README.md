@@ -22,7 +22,7 @@ calls and mobile data.
 |---|---|
 | Screen, touch, fingerprint, speakers, microphone, vibration, rotation, flashlight, SD card, USB file transfer, Wi-Fi | work |
 | Photos | work. The camera app has a button for only one of the three lenses on the back. It closes, and keeps closing, once you choose a photo effect. Clearing its data helps |
-| Video | the picture turned white on the test phone. Whether the software or this one phone is to blame is not known |
+| Video | the picture turned white at times on the test phone, under Sony's Android too. Whether other phones do that is not known |
 | Headphone jack, camera button, pairing with a watch | do not work in the package. They worked after missing settings were added by hand |
 | Bluetooth headphones, hands-free sets, keyboards | not tried. They cannot work in the package, because the same settings are missing |
 | Brightness | by hand only, no automatic brightness. The right end of the slider is much brighter than Sony allows indoors |
