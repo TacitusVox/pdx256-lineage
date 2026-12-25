@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
 <overlay>
     <item target="bool/config_device_volte_available" value="@bool/config_device_volte_available" />
 </overlay>

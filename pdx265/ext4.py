@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """Read factory ext4 directories and copy regular files without mounting.
 Handles extent trees, holes, unwritten ranges and shared blocks.
 """

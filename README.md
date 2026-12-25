@@ -4,9 +4,10 @@ Unofficial LineageOS 23.2 (Android 16) for the model **XQ-FS72**, code name `pdx
 one person with one phone.
 
 > [!WARNING]
-> **There is nothing here yet that you should install.** The package of 23 December 2026 from the
-> [Releases page](https://github.com/TacitusVox/pdx256-lineage/releases) can leave your phone unable to
-> start. Its step `fastboot set_active b` is the dangerous one.
+> **There is nothing here yet that you should install.** If you still have the package of 23 December 2026, do
+> not use it: it can leave your phone unable to start. Its step `fastboot set_active b` is the dangerous one.
+> Since 25 December the files are gone from the
+> [Releases page](https://github.com/TacitusVox/pdx256-lineage/releases).
 > [What is wrong with it](#what-is-wrong-with-the-package-of-23-december-2026)
 
 A zip for TWRP and OrangeFox is in preparation. The recoveries themselves are in
@@ -180,13 +181,13 @@ PYTHONPATH=experiments/radio python3 -B -m unittest discover -s experiments/radi
 
 ## Licences
 
+Everything in this repository is under **GPL-2.0-only** ([text](COPYING)), the pages too, except:
+
 | Files | Licence |
 |---|---|
-| `kernel/README.md`, `kernel/test_kernel.py`, `experiments/mss/`, `tools/`, `bringup/low/assets554.py` | GPL-2.0-only ([text](experiments/mss/COPYING)) |
-| `device/` without the key map below, the rest of `bringup/low/`, `experiments/radio/radio.mk`, `kernel/trusted-key.patch` | Apache-2.0 ([text](bringup/low/LICENSE-Apache-2.0)) |
+| `device/` without the key map below, `bringup/low/` without `assets554.py`, `experiments/radio/radio.mk`, `kernel/trusted-key.patch` | Apache-2.0 ([text](LICENSE-Apache-2.0)) |
 | `device/sony/pdx256_r42/keylayout/gpio-keys.kl` | BSD-3-Clause, from a file of The Linux Foundation. The text is in it |
 | `kernel/manifest.xml`, `kernel/xperia_factory_gki.pem`, `docs/build-manifest.xml` | made from Google's and LineageOS's public data. This project claims nothing in them |
-| `__main__.py`, `pdx265/`, the rest of `experiments/radio/`, `vendor/`, the rest of `docs/` | not chosen yet |
 
 The source of LineageOS is at <https://github.com/LineageOS>, branch `lineage-23.2`, with the exact commits in
 [docs/build-manifest.xml](docs/build-manifest.xml). This project belongs neither to LineageOS nor to Sony.

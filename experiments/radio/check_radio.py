@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """Read-only checks on trusted local source or extracted system_ext directories."""
 import argparse
 from pathlib import Path

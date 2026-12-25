@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """Select, verify and copy .265 factory files to a new private work area."""
 import contextlib
 import hashlib

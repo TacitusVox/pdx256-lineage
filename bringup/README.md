@@ -42,5 +42,5 @@ python3 -B -m unittest discover -s low
 python3 -IB low/host/check.py low/assets/tele
 ```
 
-Licences: Apache-2.0 as in LineageOS ([text](low/LICENSE-Apache-2.0)), except `low/assets554.py`, which is
-GPL-2.0-only ([text](low/COPYING)).
+Licences: the files in `low/` are under Apache-2.0 as in LineageOS ([text](low/LICENSE-Apache-2.0)), except
+`low/assets554.py`. That file and this page are GPL-2.0-only ([text](low/COPYING)).

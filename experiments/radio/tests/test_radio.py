@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """Synthetic checks for the optional framework radio integration."""
 from pathlib import Path
 from tempfile import TemporaryDirectory

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """Decode factory SIN containers into newly created local files only.
 
 A Sony 'super.NNN' is an independent sparse overlay. Every overlay starts at

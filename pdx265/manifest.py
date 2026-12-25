@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """Read selected compiled Android manifest fields and APK directory names offline.
 
 For locally verified stock inputs only. Reads no bytecode or native library bodies.

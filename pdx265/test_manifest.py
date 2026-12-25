@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """Synthetic Android XML and ZIP fixtures. No stock package or Android SDK."""
 import io
 from struct import pack

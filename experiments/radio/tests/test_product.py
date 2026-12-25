@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """Keep public source references consistent without private inputs or Android."""
 from pathlib import Path
 import re

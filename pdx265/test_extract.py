@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """Replay both input routes using a small synthetic A/B layout and ext4."""
 import contextlib
 import ctypes

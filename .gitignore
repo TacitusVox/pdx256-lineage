@@ -3,7 +3,8 @@
 *
 !/.gitignore
 !/README.md
-!/LICENSE
+!/COPYING
+!/LICENSE-Apache-2.0
 !/CHANGELOG.md
 !/__main__.py
 !/pdx265/

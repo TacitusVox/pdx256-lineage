@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """Xperia 1 VII XQ-FS72 TW .265 local file extraction. No device or network access."""
 import argparse
 import os

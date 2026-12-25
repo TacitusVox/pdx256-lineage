@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
 // Private PC build inputs. No IMS application, service, or feature declaration.
 dex_import {
     name: "pdx256_ims45_qti_telephony_hidl_wrapper",
