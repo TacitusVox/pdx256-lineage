@@ -20,7 +20,6 @@ BASE = Path.home() / 'xperia-265'
 FACTORY = 'XQ-FS72_Customized_TW_71.1.A.2.265'
 SIN = 'super' + sony.SUFFIX
 REPORT = 'pdx256-blobs-r11-report.json'
-DEFAULT_GROUPS = ('camera-libs', 'ims-native', 'vendor-audio-includes')
 GIB = 1 << 30
 
 
