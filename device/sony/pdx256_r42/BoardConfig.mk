@@ -46,7 +46,15 @@ TARGET_COPY_OUT_VENDOR := vendor
 TARGET_COPY_OUT_SYSTEM_DLKM := system_dlkm
 TARGET_COPY_OUT_VENDOR_DLKM := vendor_dlkm
 
+# Leave room for a Google apps package. "false" comes first, because with virtual A/B the included file would
+# otherwise choose 1.19 GB for product. The super partition of this phone has space for its 1.96 GB.
+BOARD_PRODUCTIMAGE_MINIMAL_PARTITION_RESERVED_SIZE := false
+-include vendor/lineage/config/BoardConfigReservedSize.mk
+
 # Require the normal filesystem hash trees. No top-level signing or OTA.
+# Never add --set_hashtree_disabled_flag or --set_verification_disabled_flag to BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS,
+# as the trees of other Sony phones do. This bootloader refuses such a vbmeta ("Your device is corrupt") and
+# marks the slot as unable to start.
 BOARD_AVB_ENABLE := true
 VENDOR_SECURITY_PATCH := 2026-09-01
 
