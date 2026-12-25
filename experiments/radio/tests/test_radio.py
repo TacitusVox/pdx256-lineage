@@ -39,15 +39,17 @@ class Source(unittest.TestCase):
         self.assertEqual(root.tag, 'carrier_config_list')
         config, = root
         self.assertEqual(config.tag, 'carrier_config')
-        self.assertEqual(config.attrib, {'cid': '10012', 'mcc': '310', 'mnc': '280'})
+        self.assertEqual(config.attrib, {})     # an entry with a carrier would hold for that carrier only
         rule, = config
         self.assertEqual(rule.tag, 'boolean')
         self.assertEqual(rule.attrib, {'name': 'carrier_volte_available_bool', 'value': 'true'})
         recipe = (RADIO / 'radio.mk').read_text()
         gate = 'ifeq ($(PDX256_EMPTY_VENDOR_CARRIER_CONFIG_VERIFIED),true)'
         self.assertIn(gate + '\nPRODUCT_PACKAGES += Pdx256VoLteCarrierOverlay\nendif', recipe)
-        for key, value in check.PROPERTIES.items():
+        for key, value in {**check.PROPERTIES, 'persist.dbg.volte_avail_ovr': '1'}.items():
             self.assertIn(f'{key}={value}', recipe)
+        for name in ('persist.dbg.wfc_avail_ovr', 'persist.dbg.vt_avail_ovr'):
+            self.assertNotIn(name, recipe)
         for module in ('qtiaudiohalvendorextn', 'libaudiohalvendorextn'):
             self.assertIn(module, recipe)
         for makefile in (RADIO.parents[1] / 'device/sony/pdx256_r42').glob('*.mk'):
@@ -78,10 +80,7 @@ class Layout(unittest.TestCase):
         with self.assertRaises(ValueError):
             check.carrier_config(self.root)
         (self.root / 'res/xml-en/vendor.xml').unlink()
-        self.put('assets/carrier_config_carrierid_10012_test.xml',
-                 '<carrier_config><boolean name="carrier_volte_available_bool"/></carrier_config>')
-        with self.assertRaises(ValueError):
-            check.carrier_config(self.root)
+        check.carrier_config(self.root)
 
     def fixture(self):
         for path in check.FILES:
@@ -114,6 +113,21 @@ class Layout(unittest.TestCase):
                 with (self.root / path).open('a' if path == 'etc/build.prop' else 'w') as file:
                     file.write(text)
                 with self.assertRaises((ValueError, ET.ParseError)):
+                    check.system_ext(self.root)
+
+    def test_the_list_may_name_the_telephony_service(self):
+        block = ('<privapp-permissions package="{}"><permission name="android.permission.{}"/>'
+                 '</privapp-permissions></permissions>').format
+        name = 'etc/permissions/pdx256-ims-privapp.xml'
+        self.fixture()
+        text = (self.root / name).read_text()
+        self.put(name, text.replace('</permissions>', block(check.QTI, 'MODIFY_AUDIO_ROUTING')))
+        check.system_ext(self.root)
+        for package, permission in ((check.QTI, 'MODIFY_PHONE_STATE'), ('org.example', 'MODIFY_AUDIO_ROUTING'),
+                                    (check.IMS, 'MODIFY_AUDIO_ROUTING')):
+            with self.subTest(package=package, permission=permission):
+                self.put(name, text.replace('</permissions>', block(package, permission)))
+                with self.assertRaises(ValueError):
                     check.system_ext(self.root)
 
     def test_qti_privileged_rejected(self):

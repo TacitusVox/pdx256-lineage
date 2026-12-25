@@ -10,6 +10,9 @@ GRANTS = {'android.permission.' + suffix for suffix in (
     'INTERACT_ACROSS_USERS', 'MODIFY_PHONE_STATE', 'READ_PRECISE_PHONE_STATE',
     'READ_PRIVILEGED_PHONE_STATE', 'SUBSTITUTE_NOTIFICATION_APP_NAME', 'WRITE_SECURE_SETTINGS',
 )}
+# The release of 23 December 2026 has this entry as well. It is allowed here and not needed, because the app
+# there is signed with the platform key (docs/boot-loop.md, second cause).
+QTI_GRANT = {QTI: {'android.permission.MODIFY_AUDIO_ROUTING'}}
 PROPERTIES = {
     'ro.telephony.default_network': '26',
     'ro.audio.ihaladaptervendorextension_enabled': 'true',
@@ -54,23 +57,22 @@ def carrier_config(root):
     node = xml(root, vendor)
     require(node.tag == 'carrier_config_list' and not node.attrib and not len(node)
             and not (node.text or '').strip(), 'Vendor list already populated or unexpected')
-    assets = list(root.glob('assets/carrier_config_carrierid_10012_*.xml'))
-    require(len(assets) <= 1, 'Multiple matching carrier assets')
-    for path in assets:
-        profile = xml(root, path.relative_to(root))
-        require(profile.tag in ('carrier_config', 'carrier_config_list'), 'Unexpected profile')
-        require(all(n.get('name') != 'carrier_volte_available_bool' for n in profile.iter()),
-                'Profile already specifies VoLTE')
 
 
-def rule(root, relative, outer, group, package, leaf, key, expected):
+def rule(root, relative, outer, group, package, leaf, key, expected, optional=None):
+    """Exactly one block for the package, and at most those of `optional` beside it."""
     node = xml(root, relative)
-    require(node.tag == outer and not node.attrib and len(node) == 1, relative)
-    block = node[0]
-    require(block.tag == group and block.attrib == {'package': package}, relative)
-    require(len(block) == len(expected) and
-            all(n.tag == leaf and set(n.attrib) == {key} and not len(n) for n in block)
-            and {n.get(key) for n in block} == expected, relative)
+    wanted = {package: expected}
+    if len(node) > 1:
+        wanted.update(optional or {})
+    require(node.tag == outer and not node.attrib and len(node) == len(wanted), relative)
+    require({block.get('package') for block in node} == set(wanted), relative)
+    for block in node:
+        names = wanted[block.get('package')]
+        require(block.tag == group and set(block.attrib) == {'package'}, relative)
+        require(len(block) == len(names) and
+                all(n.tag == leaf and set(n.attrib) == {key} and not len(n) for n in block)
+                and {n.get(key) for n in block} == names, relative)
 
 
 def system_ext(root):
@@ -82,7 +84,7 @@ def system_ext(root):
         path = root / relative
         require(not path.exists() and not path.is_symlink(), f'Unexpected {relative}')
     rule(root, 'etc/permissions/pdx256-ims-privapp.xml', 'permissions',
-         'privapp-permissions', IMS, 'permission', 'name', GRANTS)
+         'privapp-permissions', IMS, 'permission', 'name', GRANTS, QTI_GRANT)
     for name, package, types in [('ims', IMS, {'SYSTEM', 'FULL'}), ('qti-audio', QTI, {'SYSTEM'})]:
         rule(root, f'etc/sysconfig/pdx256-{name}-users.xml', 'config',
              'install-in-user-type', package, 'install-in', 'user-type', types)

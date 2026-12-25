@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- An entry that names no carrier holds for every SIM card. LineageOS does the same for the Xperia 1 VI. -->
 <carrier_config_list>
-    <carrier_config cid="10012" mcc="310" mnc="280">
+    <carrier_config>
         <boolean name="carrier_volte_available_bool" value="true" />
     </carrier_config>
 </carrier_config_list>
