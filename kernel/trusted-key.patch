@@ -1,0 +1,15 @@
+Name the certificate of Google's release build in the kernel's configuration.
+
+It sets CONFIG_SYSTEM_TRUSTED_KEYS="xperia_factory_gki.pem". Kleaf looks for the file in
+common/. Without it the kernel does not know who signed the phone's system modules.
+
+--- a/build/kernel/kleaf/common_kernels.bzl
++++ b/build/kernel/kleaf/common_kernels.bzl
+@@ -718,6 +718,7 @@
+             "certs/signing_key.x509",
+         ],
+         build_config = name + "_build_config",
++        system_trusted_key = "//common:xperia_factory_gki.pem" if name == "kernel_aarch64" else None,
+         defconfig_fragments = defconfig_fragments,
+         enable_interceptor = enable_interceptor,
+         visibility = visibility,
