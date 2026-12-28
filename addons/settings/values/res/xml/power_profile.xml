@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<!-- What each part of the phone draws, in mA; speeds in kHz, voltages in mV. The numbers are
+     the ones Sony gives for this phone. Android takes the whole file or none of it, so
+     everything has to be in here. 6 cores belong to cluster 0, 2 to cluster 1. -->
+<device name="Android">
+    <item name="battery.capacity">5000</item>
+    <item name="ambient.on.display0">25.63</item>
+    <item name="screen.on.display0">32.48</item>
+    <item name="screen.full.display0">51.93</item>
+    <item name="bluetooth.active">29.03</item>
+    <item name="bluetooth.on">0.59</item>
+    <item name="wifi.on">0.46</item>
+    <item name="wifi.active">204.36</item>
+    <item name="wifi.scan">60.47</item>
+    <item name="audio">31.48</item>
+    <item name="video">126.54</item>
+    <item name="camera.flashlight">166.03</item>
+    <item name="camera.avg">756.61</item>
+    <item name="radio.active">194.04</item>
+    <item name="radio.scanning">6.83</item>
+    <array name="radio.on">
+        <value>0.76</value>
+        <value>0.35</value>
+    </array>
+    <array name="cpu.clusters.cores">
+        <value>6</value>
+        <value>2</value>
+    </array>
+    <array name="cpu.core_speeds.cluster0">
+        <value>384000</value>
+        <value>556800</value>
+        <value>748800</value>
+        <value>960000</value>
+        <value>1152000</value>
+        <value>1363200</value>
+        <value>1555200</value>
+        <value>1785600</value>
+        <value>1996800</value>
+        <value>2227200</value>
+        <value>2400000</value>
+        <value>2745600</value>
+        <value>2918400</value>
+        <value>3072000</value>
+        <value>3321600</value>
+        <value>3532800</value>
+    </array>
+    <array name="cpu.core_power.cluster0">
+        <value>67.42</value>
+        <value>79.29</value>
+        <value>97.54</value>
+        <value>121.53</value>
+        <value>151.66</value>
+        <value>176.85</value>
+        <value>234.04</value>
+        <value>275.86</value>
+        <value>342.29</value>
+        <value>385.37</value>
+        <value>422.56</value>
+        <value>546.33</value>
+        <value>625.04</value>
+        <value>713.28</value>
+        <value>822.82</value>
+        <value>922.46</value>
+    </array>
+    <array name="cpu.core_speeds.cluster1">
+        <value>1017600</value>
+        <value>1209600</value>
+        <value>1401600</value>
+        <value>1689600</value>
+        <value>1958400</value>
+        <value>2246400</value>
+        <value>2438400</value>
+        <value>2649600</value>
+        <value>2841600</value>
+        <value>3072000</value>
+        <value>3283200</value>
+        <value>3513600</value>
+        <value>3801600</value>
+        <value>4089600</value>
+        <value>4204800</value>
+        <value>4320000</value>
+    </array>
+    <array name="cpu.core_power.cluster1">
+        <value>130.87</value>
+        <value>207.37</value>
+        <value>282.02</value>
+        <value>361.96</value>
+        <value>430.41</value>
+        <value>562.07</value>
+        <value>666.75</value>
+        <value>757.21</value>
+        <value>853.35</value>
+        <value>1015.24</value>
+        <value>1150.90</value>
+        <value>1338.45</value>
+        <value>1602.49</value>
+        <value>1893.24</value>
+        <value>1999.40</value>
+        <value>2137.04</value>
+    </array>
+    <item name="cpu.active">8.6</item>
+    <item name="cpu.idle">5.65</item>
+    <item name="cpu.suspend">5.65</item>
+    <item name="wifi.controller.idle">0.51</item>
+    <item name="wifi.controller.rx">197.45</item>
+    <item name="wifi.controller.tx">345.28</item>
+    <array name="wifi.controller.tx_levels">
+    </array>
+    <item name="wifi.controller.voltage">4000.00</item>
+    <array name="wifi.batchedscan">
+        <value>.0002</value>
+        <value>.002</value>
+        <value>.02</value>
+        <value>.2</value>
+        <value>2</value>
+    </array>
+    <item name="modem.controller.idle">1.90</item>
+    <item name="modem.controller.rx">60.27</item>
+    <array name="modem.controller.tx">
+        <value>61.12</value>
+        <value>61.12</value>
+        <value>61.12</value>
+        <value>61.12</value>
+        <value>61.12</value>
+    </array>
+    <item name="modem.controller.voltage">4000.0</item>
+    <item name="bluetooth.controller.idle">0.60</item>
+    <item name="bluetooth.controller.rx">53.93</item>
+    <item name="bluetooth.controller.tx">77.51</item>
+    <item name="bluetooth.controller.voltage">4000.00</item>
+    <array name="gps.signalqualitybased">
+        <value>42.85</value>
+        <value>42.85</value>
+    </array>
+    <item name="gps.voltage">4000</item>
+</device>

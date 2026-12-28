@@ -1,0 +1,6 @@
+ro.vendor.sony.wlan.6e_cc_list=HK,JP,AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LI,LT,LU,MT,NL,NO,PL,PT,RO,SK,SI,ES,SE,GB,CH,IS,MY,TH,TW,SG,MO
+ro.vendor.sony.wlan.11be_cc_list=HK,JP,AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LI,LT,LU,MT,NL,NO,PL,PT,RO,SK,SI,ES,SE,GB,CH,IS,TH,TW,SG,US,MO,MY
+persist.dbg.volte_avail_ovr=1
+ro.config.media_vol_steps=30
+ro.config.vc_call_vol_steps=8
+ro.config.vc_call_vol_default=4

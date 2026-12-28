@@ -1,0 +1,144 @@
+<compatibility-matrix version="2.0" type="framework">
+    <!-- XQ-FS72 .265 sun. Measured extension interfaces only. No provider or client code. -->
+    <hal format="aidl" optional="true">
+        <name>vendor.hardware.biometrics.fingerprintRbs</name>
+        <version>1</version>
+        <interface>
+            <name>IFingerprintRbs</name>
+            <instance>Rbs</instance>
+        </interface>
+    </hal>
+    <hal format="aidl" optional="true">
+        <name>vendor.semc.hardware.aidlcharger</name>
+        <version>4</version>
+        <interface>
+            <name>ICharger</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <hal format="aidl" optional="true">
+        <name>vendor.semc.hardware.aidldisplay</name>
+        <version>2</version>
+        <interface>
+            <name>IDisplay</name>
+            <instance>default</instance>
+        </interface>
+        <interface>
+            <name>IFramerateController</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <hal format="aidl" optional="true">
+        <name>vendor.semc.hardware.aidlmmwavedirection</name>
+        <version>1</version>
+        <interface>
+            <name>IMmwavedirection</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <hal format="aidl" optional="true">
+        <name>vendor.semc.hardware.aidlthermal</name>
+        <version>2</version>
+        <interface>
+            <name>ISomcThermalEngineWrapper</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <hal format="aidl" optional="true">
+        <name>vendor.semc.hardware.spc</name>
+        <version>1</version>
+        <interface>
+            <name>ISpc</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <hal format="aidl" optional="true">
+        <name>vendor.somc.hardware.aidlmiscta</name>
+        <version>1</version>
+        <interface>
+            <name>IMisctaGlobal</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <hal format="aidl" optional="true">
+        <name>vendor.somc.hardware.aidlradio</name>
+        <version>1</version>
+        <interface>
+            <name>ISomcHook</name>
+            <instance>somchook0</instance>
+            <instance>somchook1</instance>
+        </interface>
+    </hal>
+    <hal format="aidl" optional="true">
+        <name>vendor.somc.hardware.aidlsensor</name>
+        <version>2</version>
+        <interface>
+            <name>ISensorCalibration</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <hal format="aidl" optional="true">
+        <name>vendor.somc.hardware.aidlsuperstamina</name>
+        <version>1</version>
+        <interface>
+            <name>ISuperStamina</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <hal format="aidl" optional="true">
+        <name>vendor.somc.hardware.aidlwifidriver</name>
+        <version>1</version>
+        <interface>
+            <name>ISomcWifiDriver</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <hal format="aidl" optional="true">
+        <name>vendor.somc.hardware.perfagent</name>
+        <version>1</version>
+        <interface>
+            <name>IPerfAgent</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <hal format="aidl" optional="true">
+        <name>vendor.somc.hardware.security.aidlsecd</name>
+        <version>1</version>
+        <interface>
+            <name>IDeviceSecurity</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <hal format="aidl" optional="true">
+        <name>vendor.somc.hardware.videoeffect</name>
+        <version>1</version>
+        <interface>
+            <name>IAidlSwiqi</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <hal format="aidl" optional="true">
+        <name>vendor.somc.hardware.wifi.idd</name>
+        <version>1</version>
+        <interface>
+            <name>ISomcWifiIdd</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <hal format="aidl" optional="true">
+        <name>vendor.dolby.dms</name>
+        <version>1</version>
+        <interface>
+            <name>IDms</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
+    <hal format="aidl" optional="true">
+        <name>android.hardware.media.c2</name>
+        <version>1</version>
+        <interface>
+            <name>IComponentStore</name>
+            <instance>threesixtyra</instance>
+        </interface>
+    </hal>
+</compatibility-matrix>

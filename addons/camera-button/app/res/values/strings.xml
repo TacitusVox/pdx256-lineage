@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<resources>
+    <string name="app_name">Camera button</string>
+    <string name="summary">Quick press for a screenshot, hold for the camera</string>
+    <string name="quick_press">Quick press takes a screenshot</string>
+    <string name="about_quick">You feel a short buzz. It works only if the screen was on before the press. In an app that uses the camera, the button stays the shutter.</string>
+    <string name="about_hold">Holding the button buzzes and opens the camera, from a dark screen too. That part has its own switch: System, Buttons, Launch camera.</string>
+    <string name="about_peek">If you turn on "Screen peek" there, LineageOS handles the button alone, without a buzz or a screenshot.</string>
+</resources>

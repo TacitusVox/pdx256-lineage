@@ -1,0 +1,15 @@
+#!/system/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# Magisk late_start template. The offline lab intentionally has no live hash.
+umask 077
+D=/data/adb/xperia-mss-v15
+B=/data/adb/magisk/busybox
+[ -d "$D" ] && [ ! -L "$D" ] && [ -f "$D/enabled" ] && [ ! -L "$D/enabled" ] &&
+    [ ! -e "$D/cancel" ] && [ ! -L "$D/cancel" ] || exit 0
+[ "$("$B" stat -c '%u:%a' "$D")" = 0:700 ] &&
+    [ -f "$D/watch.sh" ] && [ ! -L "$D/watch.sh" ] || exit 1
+digest=$("$B" sha256sum "$D/watch.sh") || exit 1
+[ "${digest%% *}" = '@DIGEST@' ] || exit 1
+trap '' HUP
+/system/bin/nohup /system/bin/setsid "$B" ash "$D/watch.sh" </dev/null >/dev/null 2>&1 &
+exit 0

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.pdx256.modemswitch"
+    android:versionCode="3"
+    android:versionName="3">
+
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@drawable/ic_launcher"
+        android:label="@string/app_name"
+        android:theme="@android:style/Theme.DeviceDefault.DayNight">
+
+        <!-- "directBootAware": after a restart both work before the first unlock.
+             Android asks each part for it, not the application. -->
+        <service
+            android:name=".ModemTile"
+            android:directBootAware="true"
+            android:exported="true"
+            android:icon="@drawable/ic_modem"
+            android:label="@string/tile_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Only for this app and for the add-on's root script. -->
+        <receiver
+            android:name=".Notice"
+            android:directBootAware="true"
+            android:exported="false" />
+
+        <activity
+            android:name=".ModemActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

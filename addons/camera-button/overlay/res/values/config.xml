@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<resources>
+    <!-- Volume keys (64) and a camera button (32). This also brings up LineageOS's own
+         options for the button under Settings, System, Buttons. -->
+    <integer name="config_deviceHardwareKeys">96</integer>
+    <integer name="config_deviceHardwareWakeKeys">96</integer>
+
+    <!-- The first of each is LineageOS's own, for gestures on a dark screen. An overlay
+         replaces the whole list, so it has to stay in here. -->
+    <string-array name="config_deviceKeyHandlerLibs" translatable="false">
+        <item>/system_ext/priv-app/LineageParts/LineageParts.apk</item>
+        <item>/product/app/Pdx256CameraButton/Pdx256CameraButton.apk</item>
+    </string-array>
+    <string-array name="config_deviceKeyHandlerClasses" translatable="false">
+        <item>org.lineageos.lineageparts.gestures.KeyHandler</item>
+        <item>org.pdx256.camerabutton.KeyHandler</item>
+    </string-array>
+</resources>

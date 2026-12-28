@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<resources>
+    <!-- 3 is "strong". A touch that vibrates then does it as it does on Sony's Android. -->
+    <integer name="config_defaultAlarmVibrationIntensity">3</integer>
+    <integer name="config_defaultHapticFeedbackIntensity">3</integer>
+    <integer name="config_defaultMediaVibrationIntensity">3</integer>
+    <integer name="config_defaultNotificationVibrationIntensity">3</integer>
+    <integer name="config_defaultRingVibrationIntensity">3</integer>
+
+    <!-- The step of the volume at which Android warns about loud music. It counts in the
+         steps of system.prop: 16 of 30. The build's own 10 belongs to 15 steps. -->
+    <integer name="config_safe_media_volume_index">16</integer>
+
+    <!-- What the switch "Smooth display" shows before anybody has touched it. It shows "on"
+         only if this is the screen's highest rate. The vendor partition says 240. -->
+    <integer name="config_defaultPeakRefreshRate">120</integer>
+</resources>

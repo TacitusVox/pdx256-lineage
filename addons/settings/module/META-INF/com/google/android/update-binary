@@ -1,0 +1,9 @@
+#!/sbin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# Magisk does not run this file, a recovery does. The add-on lives in the
+# phone's encrypted data, which the recoveries for this phone cannot open.
+say() { printf 'ui_print %s\nui_print\n' "$1" >> "/proc/self/fd/$2"; }
+say "This zip is installed from Android, not from recovery:" "$2"
+say "Magisk app > Modules > Install from storage." "$2"
+say "Nothing was changed." "$2"
+exit 1

@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# The vendor runs ssr_setup by itself when persist.vendor.ssr.restart_level is set, but only just before the
+# modem starts. Sony's Android does the same work at this point with a script of its own. So an early crash is
+# covered too.
+on early-boot
+    start vendor.ssr_setup

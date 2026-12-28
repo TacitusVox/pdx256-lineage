@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<resources>
+    <string name="app_name">Modem switch</string>
+    <string name="tile_name">Modem</string>
+
+    <string name="state_on">On</string>
+    <string name="state_on_airplane">On, airplane mode</string>
+    <plurals name="state_on_faults">
+        <item quantity="one">On, crashed once</item>
+        <item quantity="other">On, crashed %d times</item>
+    </plurals>
+    <string name="state_crashed">Crashed, starts again</string>
+    <string name="state_off">Off, no emergency calls</string>
+    <string name="state_failed">Off after a fault, no emergency calls. Restart the phone, then switch it on again.</string>
+    <string name="state_switching_on">Switching on…</string>
+    <string name="state_switching_off">Switching off…</string>
+    <string name="state_stuck">Still on. It is off after a restart of the phone.</string>
+    <string name="state_unknown">No answer yet</string>
+    <string name="state_silent">No answer from the add-on. Restart the phone.</string>
+    <string name="state_other_user">Only the owner of the phone can switch the modem.</string>
+
+    <string name="switch_label">Modem on until the next restart</string>
+    <string name="about_off">While the modem is off there are no calls, texts or mobile data, and no emergency calls. GPS needs the modem too. Wi-Fi, Bluetooth and everything else work.</string>
+    <string name="about_tile">The Modem tile in the quick settings switches it on with one tap, also on the lock screen. To switch it off, use this page.</string>
+    <string name="about_start">Every start of the phone begins with the modem off, even if it was on before. So a failing modem cannot keep the phone from starting.</string>
+    <string name="about_fault">If the modem crashes, it starts again by itself. If it does not come back, it is switched off after a minute. The phone may then need a restart before it can be switched on again.</string>
+
+    <string name="notice_channel">Modem is off</string>
+    <string name="notice_title">Modem off: no emergency calls</string>
+    <string name="notice_off">No calls, texts or mobile data either, until you switch it on.</string>
+    <string name="notice_failed">The modem did not start, or it stopped by a fault. Restart the phone, then switch it on again.</string>
+    <string name="notice_switching">Switching on. This can take a minute.</string>
+    <string name="notice_switch_on">Switch on</string>
+</resources>

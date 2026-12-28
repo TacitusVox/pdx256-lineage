@@ -1,0 +1,6 @@
+id=pdx256-camera-button
+name=pdx256 camera button
+version=3
+versionCode=3
+author=TacitusVox
+description=Quick press: a screenshot. Hold: the camera, while you still hold it. Both buzz. Switches: Settings, System, Camera button, and Settings, System, Buttons, Launch camera.

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<!-- What Sony says about this phone's Wi-Fi. The build says "no" to all of it. -->
+<resources>
+    <!-- Another address for every network, and for Wi-Fi Direct, instead of the phone's own. -->
+    <bool name="config_wifi_connected_mac_randomization_supported">true</bool>
+    <bool name="config_wifi_p2p_mac_randomization_supported">true</bool>
+
+    <!-- The hotspot: 5 and 6 GHz, two bands at once, the driver picks the channel, Wi-Fi 5
+         and 6, WPA3 and networks without a password that are encrypted all the same. -->
+    <bool name="config_wifi5ghzSupport">true</bool>
+    <bool name="config_wifi6ghzSupport">true</bool>
+    <bool name="config_wifiSoftap6ghzSupported">true</bool>
+    <bool name="config_wifiBridgedSoftApSupported">true</bool>
+    <bool name="config_wifi_softap_acs_supported">true</bool>
+    <bool name="config_wifi_softap_ieee80211ac_supported">true</bool>
+    <bool name="config_wifiSoftapIeee80211axSupported">true</bool>
+    <bool name="config_wifi_softap_sae_supported">true</bool>
+    <bool name="config_wifiSoftapOweSupported">true</bool>
+    <bool name="config_wifiSofapHalMapWpa3TransitionModeToWpa3OnlyIn6GHzBand">true</bool>
+
+    <!-- As a guest in a network: WPA3 the way 6 GHz wants it, quick changes between the access
+         points of one network, and the chip looks for known networks while the phone sleeps. -->
+    <bool name="config_wifiSaeH2eSupported">true</bool>
+    <bool name="config_wifi_fast_bss_transition_enabled">true</bool>
+    <bool name="config_wifi_background_scan_support">true</bool>
+
+    <!-- The driver reports the country whose rules it follows, and without a mobile network
+         the phone does not hold on to the last country. -->
+    <bool name="config_wifiDriverSupportedNl80211RegChangedEvent">true</bool>
+    <bool name="config_wifi_revert_country_code_on_cellular_loss">true</bool>
+</resources>

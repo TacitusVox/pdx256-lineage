@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- The last of the four bars is an exclamation mark. -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M3,17h3v4h-3z M8,13h3v8h-3z M13,8h3v13h-3z M18,3h3v12h-3z M18,18h3v3h-3z" />
+</vector>

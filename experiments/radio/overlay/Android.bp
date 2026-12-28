@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: GPL-2.0-only
+// Separate Soong package so the overlay can be built on its own.
+runtime_resource_overlay {
+    name: "Pdx256ImsMmTelOverlay",
+    system_ext_specific: true,
+    certificate: "platform",
+    sdk_version: "current",
+}

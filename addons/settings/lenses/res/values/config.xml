@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<resources>
+    <!-- A button for each back lens. Camera 0 is the main lens and switches to the others by
+         itself; 2, 3 and 4 are the single lenses. 2 is left out because on Sony's sister
+         phones it is the main lens once more. -->
+    <bool name="config_enableAuxCameras">true</bool>
+    <string-array name="config_ignoredAuxCameraIds">
+        <item>2</item>
+    </string-array>
+</resources>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<resources>
+    <bool name="config_automatic_brightness_available">true</bool>
+
+    <!-- Light in lux, and below it the brightness in nits: 3 nits in the dark, 43 nits at 10
+         lux and so on, with a smooth line between them. So there is one nit value more than lux
+         values. Android needs Sony's table (display_port_147.xml) to turn nits into a drive level
+         of the screen. Without the table the switch for automatic brightness does nothing. -->
+    <integer-array name="config_autoBrightnessLevels">
+        <item>10</item>
+        <item>20</item>
+        <item>30</item>
+        <item>50</item>
+        <item>100</item>
+        <item>200</item>
+        <item>300</item>
+        <item>500</item>
+        <item>1000</item>
+        <item>2000</item>
+        <item>4000</item>
+        <item>5000</item>
+        <item>6000</item>
+        <item>10000</item>
+        <item>20000</item>
+        <item>30000</item>
+    </integer-array>
+    <array name="config_autoBrightnessDisplayValuesNits">
+        <item>3</item>
+        <item>43</item>
+        <item>80</item>
+        <item>90</item>
+        <item>100</item>
+        <item>113</item>
+        <item>133</item>
+        <item>143</item>
+        <item>157</item>
+        <item>220</item>
+        <item>400</item>
+        <item>740</item>
+        <item>1150</item>
+        <item>1240</item>
+        <item>1390</item>
+        <item>1420</item>
+        <item>1500</item>
+    </array>
+
+    <!-- How long, in ms, the light has to stay brighter or darker before the screen follows. -->
+    <integer name="config_autoBrightnessBrighteningLightDebounce">1000</integer>
+    <integer name="config_autoBrightnessDarkeningLightDebounce">3000</integer>
+
+    <!-- Exactly the first and the last value of Sony's table. If the lowest one lay below the
+         table, or the highest one above it, Android would not start at all. -->
+    <item name="config_screenBrightnessSettingMinimumFloat" format="float" type="dimen">0.0013</item>
+    <item name="config_screenBrightnessSettingMaximumFloat" format="float" type="dimen">1.0</item>
+</resources>

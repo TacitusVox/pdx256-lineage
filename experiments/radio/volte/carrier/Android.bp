@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: GPL-2.0-only
+runtime_resource_overlay {
+    name: "Pdx256VoLteCarrierOverlay",
+    system_ext_specific: true,
+    certificate: "platform",
+    sdk_version: "current",
+    aaptflags: ["--keep-raw-values"],
+}

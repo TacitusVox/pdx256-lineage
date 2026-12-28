@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<resources>
+    <!-- Only for a phone that starts with empty data. Whoever has used it already turns
+         automatic brightness on in the settings. -->
+    <bool name="def_screen_brightness_automatic_mode">true</bool>
+</resources>

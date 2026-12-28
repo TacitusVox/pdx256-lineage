@@ -1,0 +1,6 @@
+id=pdx256-modem-switch
+name=pdx256 modem switch
+version=3
+versionCode=3
+author=TacitusVox
+description=Every start begins with the modem off. The Modem tile or the Action button switches it on until the next restart. While it is off: no calls, texts, mobile data or emergency calls.

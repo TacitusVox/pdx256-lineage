@@ -1,0 +1,323 @@
+#!/sbin/sh
+# SPDX-License-Identifier: MIT
+#
+# LineageOS for the Xperia 1 VII (pdx256): what a recovery runs when the zip is installed.
+#
+# A recovery starts this file with a version number, the number of a file descriptor for
+# messages to the screen, and the path of the zip. It installs into the slot the recovery
+# runs from. It writes nothing before its checks have passed, and it reads back and compares
+# what it has written. The recovery itself stays as it is, so an installation that was
+# interrupted can be repeated.
+#
+# There is no updater-script beside this file, on purpose. OrangeFox reads that file to find
+# out whether a zip is a ROM, and most of its builds change the boot images after one (the one
+# from pdx256-twrp does not).
+#
+# The shell of the recoveries counts in 32 bits, and a here document is silently empty there.
+
+# The path of the zip may hold characters that stand for file names elsewhere.
+set -f
+
+# In the order of writing: name, bytes, SHA-256
+IMAGES='@IMAGES@'
+# Those of them that lie in "super"
+LOGICAL='@LOGICAL@'
+# The versions of Sony's firmware this zip was tried on, and what their modems call themselves
+WORKS_ON='@WORKSON@'
+MODEM='@MODEM@'
+# The security update of the Android in this zip
+LEVEL=@LEVEL@
+
+screen=/proc/self/fd/$2
+zip=$3
+work=/tmp/pdx256-lineage
+# What the slot held before the first try, for a second one from the same recovery
+before=/tmp/pdx256-lineage.before
+tool=$work/pdx256-super
+named=/dev/block/by-name
+mapped=/dev/block/mapper
+
+say() {
+    printf 'ui_print %s\nui_print\n' "$1" >> "$screen"
+}
+
+tidy() {
+    umount $work/look 2> /dev/null
+    rm -f $tool $work/mounts $work/table
+    rmdir $work/look $work 2> /dev/null
+}
+
+stop() {
+    say ' '
+    say "STOPPED: $1"
+    if [ -e $before ]; then
+        say 'LineageOS is not complete now. Do not restart or switch off the phone. Install the zip again from this recovery.'
+    else
+        say 'Nothing on the phone was changed.'
+    fi
+    tidy
+    exit 1
+}
+
+# What the program prints goes to the recovery's log, and its reason to stop to the screen.
+super() {
+    why=$($tool "$@" 3>&2 2>&1 1>&3) && return
+    echo "$why" >&2
+    set -- ${why#STOP: }
+    stop "${*:-The program that writes the partitions ended without a reason}."
+}
+
+in_super() {
+    case " $LOGICAL " in
+    *" $1 "*) return 0 ;;
+    esac
+    return 1
+}
+
+# Shows the content of a partition of the installed Android in $work/look.
+look() {
+    mount -t ext4 -o ro,noload $mapped/$1$slot $work/look 2> /dev/null ||
+        mount -t erofs -o ro $mapped/$1$slot $work/look 2> /dev/null
+}
+
+# The value of a property in a file of that partition
+prop() {
+    sed -n "s/^$1=//p" $work/look/$2 2> /dev/null | head -n 1
+}
+
+# Is the firmware of this slot one the zip was tried on? The modem's partition tells, because no
+# ROM writes it. The other sign is the vendor_boot of that firmware, which the zip has as well.
+fits() {
+    case " $MODEM " in
+    *" ${modem:-none} "*) return 0 ;;
+    esac
+    set -- $IMAGES
+    while [ $1 != vendor_boot ]; do shift 3; done
+    [ "$($tool hash $named/vendor_boot$slot $2 2> /dev/null)" = $3 ]
+}
+
+# Did the phone go off while this zip was being installed? Then "super" is divided for its images
+# already, to the byte, and the firmware was checked before that.
+begun() {
+    $tool list > $work/table 2> /dev/null
+    for row in $sizes; do
+        grep -q "^  ${row%=*}$slot  *${row#*=} " $work/table || return 1
+    done
+    say 'An installation of this zip was broken off here. It is done again now.'
+}
+
+# Did somebody sign in with a Google account? Android keeps 8 fixed bytes and a secret of 32
+# outside the data for that. The secret is all zero while there is no account.
+bound() {
+    size=$(blockdev --getsize64 $named/frp 2> /dev/null) || return 1
+    case "$(dd if=$named/frp bs=1 skip=$((size - 11041)) count=40 2> /dev/null | od -An -v -tx1 | tr -d ' \n')" in
+    dac2fccdb91b0988*[1-9a-f]*) return 0 ;;
+    esac
+    return 1
+}
+
+say 'LineageOS @VERSION@ for the Xperia 1 VII'
+say '@DATE@, unofficial and experimental'
+say ' '
+
+# ---- checks
+
+[ "$(getprop init.svc.zygote)" != running ] || stop 'Android is running. This zip is for a recovery.'
+getprop | grep -qE '^\[ro\.(product|build)\.[^]]*\]: \[[^]]*(pdx256|XQ-FS)' || stop 'This phone is not an Xperia 1 VII (pdx256).'
+slot=$(getprop ro.boot.slot_suffix)
+case "$slot" in
+_a) letter=A other=B ;;
+_b) letter=B other=A ;;
+*) stop 'The recovery does not say which slot it runs from. Restart it and try again.' ;;
+esac
+[ -e $named/super ] || stop 'The phone has no partition super.'
+
+# Two of these at a time would write into the same partitions. The lock lies on "super", and the
+# programs that this script starts hold it too: all of them get its standard input.
+exec < $named/super
+if ! flock -n 0; then
+    say 'STOPPED: The zip is being installed already. Wait until that has ended.'
+    exit 1
+fi
+mkdir -p $work/look || stop "The folder $work cannot be used. Restart the recovery and try again."
+
+say 'Checking the zip. This can take a minute or two.'
+why=$(unzip -tq "$zip" 2>&1) ||
+    stop "The zip is damaged or cannot be read to its end. Look at the cable or the memory card and try again. If it stops here once more, get the zip again. ($(printf %s "$why" | head -n 1))"
+why=$(unzip -qo "$zip" pdx256-super -d $work 2>&1) && chmod 755 $tool ||
+    stop "The zip cannot be unpacked. Restart the recovery and try again. ($(printf %s "$why" | head -n 1))"
+
+# Sizes for "super", and is everything else there?
+sizes=
+set -- $IMAGES
+while [ $# -gt 0 ]; do
+    if in_super $1; then
+        sizes="$sizes $1=$2"
+    else
+        [ -b $named/$1$slot ] || stop "This zip does not fit: the phone has no partition $1$slot."
+        # The signature of an image stands at its end, and that has to be the end of the partition.
+        [ "$(blockdev --getsize64 $named/$1$slot)" = $2 ] || stop "This zip does not fit: the partition $1$slot has another size than on an XQ-FS72."
+    fi
+    shift 3
+done
+
+# The signed table names the recovery too. Android's first program reads the signature at the
+# end of that partition and gives up if there is none.
+[ "$(tail -c 64 $named/recovery$slot | head -c 4)" = AVBf ] ||
+    stop "The recovery in slot $letter has no signature, and Android would not start beside it. Install TWRP or OrangeFox from github.com/TacitusVox/pdx256-twrp first."
+
+# The recovery may have opened some of them. Twice, because one may be mounted inside another.
+for name in $LOGICAL $LOGICAL; do
+    [ -e $mapped/$name$slot ] || continue
+    device=$(readlink -f $mapped/$name$slot)
+    grep '^/dev/block/' /proc/mounts > $work/mounts
+    while read -r from to rest; do
+        [ "$(readlink -f "$from")" != "$device" ] || umount "$to" >&2
+    done < $work/mounts
+done
+
+# An update of Android that is not finished has a list of its parts here. Once it is loaded, only
+# Android can end it: the recoveries refuse Format Data then, because they have no snapuserd.
+place=/metadata
+if ! grep -q ' /metadata ' /proc/mounts; then
+    place=$work/look
+    mount -o ro $named/metadata $place >&2 || say 'The partition metadata is not readable. An unfinished update of Android would not be noticed.'
+fi
+[ -z "$(ls $place/ota/snapshots 2> /dev/null)" ] ||
+    stop "An update of the installed Android is not finished. Start Android, let it finish that, wait some minutes and install the zip again. If Android does not start, flash Sony's firmware from a PC. README.txt tells how."
+umount $work/look 2> /dev/null
+
+# What does this slot hold? A recovery closes the partitions of Android when it formats the data.
+super open $slot system product vendor
+firmware= modem=
+if look vendor; then
+    firmware=$(prop ro.vendor.build.id build.prop)
+    umount $work/look
+fi
+if mount -t vfat -o ro $named/modem$slot $work/look 2> /dev/null; then
+    modem=$(head -n 1 $work/look/verinfo/build_id.txt 2> /dev/null)
+    umount $work/look
+fi
+say "Slot $letter has Sony firmware ${firmware:-(not readable)}, modem ${modem:-(not readable)}"
+
+if [ -e $before ]; then
+    read -r was level google < $before
+else
+    was=nothing level=0 google=no
+    if look system; then
+        level=$(prop ro.build.version.security_patch system/build.prop)
+        # A system that is half written can be mounted long before this file can be read. Then nobody knows whose it was.
+        [ -z "$level" ] || was=another
+        case "$(prop ro.lineage.device system/build.prop)" in
+        pdx256*) was=lineage ;;
+        esac
+        umount $work/look
+    fi
+    if look product; then
+        ! ls $work/look/priv-app 2> /dev/null | grep -q GmsCore || google=yes
+        umount $work/look
+    fi
+
+    # Sony's part of Android in this zip belongs to a certain firmware. After the first installation
+    # the partition vendor only says what the zip before this one brought.
+    case " $WORKS_ON " in
+    *" ${firmware:-none} "*) vendor=known ;;
+    *) vendor=${firmware:+different} ;;
+    esac
+    anyway='To go on without this check: adb shell touch /tmp/any-firmware, then install the zip again. Wi-Fi, calls or the start of Android may fail then.'
+    needs="This zip needs Sony's firmware $WORKS_ON, and slot $letter has a different one. If your Android is in slot $other, start the recovery there. If not, flash that version from a PC first. README.txt tells how. $anyway"
+    doubt="The modem in slot $letter does not say that it is from Sony's firmware $WORKS_ON. If your Android is in slot $other, start the recovery there. README.txt tells how. $anyway"
+    # The phone went off while another zip was being installed. The note about its firmware was in memory.
+    broken="Slot $letter holds no whole Android, and the modem there does not say that it is from Sony's firmware $WORKS_ON. If an installation was broken off here, go on without this check: adb shell touch /tmp/any-firmware, then install the zip again. If not, and your Android is in slot $other, start the recovery there. README.txt tells how."
+    if [ -e /tmp/any-firmware ]; then
+        say 'The firmware is not checked, as you asked.'
+    else
+        case "$vendor $was" in
+        'known lineage') ;;
+        'different lineage') fits || stop "$needs" ;;
+        different*) stop "$needs" ;;
+        'known another') fits || stop "$doubt" ;;
+        *) fits || begun || stop "$broken" ;;
+        esac
+    fi
+fi
+
+super fit $slot $sizes
+blockdev --setrw $named/super 2> /dev/null
+
+# ---- the installation
+
+say "Installing on slot $letter. This takes a few minutes."
+say 'The screen may go dark meanwhile. Press the power key once, briefly. Never hold keys down.'
+echo "$was ${level:-0} $google" > $before
+super resize $slot $sizes
+
+total=0
+set -- $IMAGES
+while [ $# -gt 0 ]; do
+    [ ${#2} -le 6 ] || total=$((total + ${2%??????}))
+    shift 3
+done
+
+written=0
+set -- $IMAGES
+while [ $# -gt 0 ]; do
+    if in_super $1; then
+        target=$mapped/$1$slot
+    else
+        target=$named/$1$slot
+    fi
+    if [ "$($tool hash $target $2 2> /dev/null)" = $3 ]; then
+        say "  $1 is on the phone already"
+    else
+        say "  $1"
+        super write $target $2 $3 "$zip" $1.img
+    fi
+    [ ${#2} -le 6 ] || written=$((written + ${2%??????}))
+    echo "set_progress $((written / total)).$(printf %03d $((written * 1000 / total % 1000)))" >> "$screen"
+    shift 3
+done
+rm -f $before
+
+# "Format Data" asks this. The recovery took it from vendor when it started, if vendor was readable then. It writes
+# such a setting past init, into one of init's two tables. If init has to change it later, it finds nothing in the
+# other table and crashes, and the phone restarts. So init only makes this setting, and never changes it.
+folding=external_storage.casefold.enabled
+case "$(getprop $folding)" in
+1 | true | yes | y | on) ;;
+'') setprop $folding 1 ;;
+*) resetprop -n $folding 1 ;;
+esac
+
+# ---- the last words
+
+tidy
+say ' '
+say "LineageOS is installed on slot $letter."
+if [ $was = lineage ]; then
+    # It may come from a try a moment ago, or from one that was broken off before the recovery restarted. Then nobody
+    # knows any more what the phone held before, so these words have to be right for every phone.
+    if [ $google = yes ]; then
+        say 'Google apps were installed. Install the same package again now. If Android starts once without it, it deletes their data.'
+    else
+        say 'If you had Google apps, install them now. If Android starts once without them, it deletes their data.'
+    fi
+    if [ "$(echo $level | tr -d -)" -gt "$(echo $LEVEL | tr -d -)" ]; then
+        say "This zip is older than the LineageOS that was here: security update $LEVEL after $level. Android may not be able to open your data. Installing the newer zip again brings it back."
+    else
+        say "Your data stays, do not format it. Only if the phone had Sony's or another Android until now: last of all Wipe > Format Data."
+    fi
+    exit 0
+fi
+if bound; then
+    say 'This phone is bound to a Google account. Install the Google apps now, and sign in with that account at the first start. Without that, LineageOS takes no PIN and no new app.'
+else
+    say 'If you want Google apps, install them now, before the first start.'
+fi
+if [ $was = another ]; then
+    say 'LineageOS does not work with the data of another Android. Last of all: Wipe > Format Data.'
+else
+    say 'Unless this LineageOS was on the phone before, last of all: Wipe > Format Data.'
+fi
+say 'To install anything after that, choose Reboot > Recovery first.'
+exit 0
